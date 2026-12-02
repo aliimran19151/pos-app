@@ -3513,9 +3513,13 @@
     const next7Str = getLocalISODate(7);
 
     const allCheques = (userTransactions || []).filter(t => t.method === "Cheque").map(t => {
-      const due = t.chequeDate || t.date || "";
+      const noteStr = String(t.notes || "");
+      const dueMatch = noteStr.match(/Due:\s*(\d{4}-\d{2}-\d{2})/i);
+      const chkMatch = noteStr.match(/Cheque\s*#\s*([^|\)]+)/i);
+      const due = t.chequeDate || (dueMatch ? dueMatch[1].trim() : "") || t.date || "";
+      const extractedChequeNo = t.chequeNo || (chkMatch ? "#" + chkMatch[1].trim() : "");
       const status = (t.chequeStatus && t.chequeStatus !== "") ? t.chequeStatus : "PENDING";
-      return { ...t, _due: due, _status: status };
+      return { ...t, _due: due, _status: status, _extractedChequeNo: extractedChequeNo };
     }).sort((a, b) => a._due.localeCompare(b._due));
 
     const pendingTotal = allCheques.filter(c => c._status === "PENDING").length;
