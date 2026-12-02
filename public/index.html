@@ -2670,7 +2670,8 @@
     const partyObj = userParties.find(p => p.name.toLowerCase() === partyName.toLowerCase());
     const partyPhone = (partyObj && partyObj.phone) ? partyObj.phone : "-";
     const partyRole = (partyObj && partyObj.role) ? partyObj.role : "Party";
-    const partyKhataPg = (partyObj && partyObj.khataPage) ? " | Khata Pg: " + partyObj.khataPage : "";
+    const rawPg = partyObj ? (partyObj.khataPage || partyObj.pageNo || partyObj.khataNo || partyObj.page || "") : "";
+    const partyKhataPg = rawPg ? "  |  Khata Pg: " + rawPg : "";
 
     const fromDate = document.getElementById("ledgerFromDate") ? document.getElementById("ledgerFromDate").value : "";
     const toDate = document.getElementById("ledgerToDate") ? document.getElementById("ledgerToDate").value : "";
@@ -2755,7 +2756,7 @@
 
     doc.setTextColor(71, 85, 105);
     doc.setFontSize(8.5);
-    doc.text("Role: " + partyRole, 192, 46, { align: 'right' });
+    doc.text("Role: " + partyRole + partyKhataPg, 192, 46, { align: 'right' });
     doc.text("Contact: " + partyPhone, 192, 53, { align: 'right' });
 
     const boxY = 62;
