@@ -2839,6 +2839,23 @@
       drawShopStampOnDoc(doc, 136, finalY - 22, 60, 22);
     }
 
+
+    // --- SMART SHOP POS UNIVERSAL PDF BRANDING ---
+    try {
+      const _pc = doc.internal.getNumberOfPages();
+      const _pw = doc.internal.pageSize.getWidth();
+      const _ph = doc.internal.pageSize.getHeight();
+      for (let _p = 1; _p <= _pc; _p++) {
+        doc.setPage(_p);
+        doc.setDrawColor(200, 200, 200);
+        doc.line(14, _ph - 11, _pw - 14, _ph - 11);
+        doc.setFontSize(8);
+        doc.setTextColor(95, 95, 95);
+        doc.setFont(undefined, "normal");
+        doc.text("Powered by Smart Shop POS  |  Software Contact: 03243981059", 14, _ph - 6);
+        doc.text("Page " + _p + " of " + _pc, _pw - 14, _ph - 6, { align: "right" });
+      }
+    } catch (_e) {}
     doc.save(partyName.replace(/\s+/g, '_') + "_Ledger.pdf");
   }
 
@@ -2929,6 +2946,23 @@
       });
     }
 
+
+    // --- SMART SHOP POS UNIVERSAL PDF BRANDING ---
+    try {
+      const _pc = doc.internal.getNumberOfPages();
+      const _pw = doc.internal.pageSize.getWidth();
+      const _ph = doc.internal.pageSize.getHeight();
+      for (let _p = 1; _p <= _pc; _p++) {
+        doc.setPage(_p);
+        doc.setDrawColor(200, 200, 200);
+        doc.line(14, _ph - 11, _pw - 14, _ph - 11);
+        doc.setFontSize(8);
+        doc.setTextColor(95, 95, 95);
+        doc.setFont(undefined, "normal");
+        doc.text("Powered by Smart Shop POS  |  Software Contact: 03243981059", 14, _ph - 6);
+        doc.text("Page " + _p + " of " + _pc, _pw - 14, _ph - 6, { align: "right" });
+      }
+    } catch (_e) {}
     doc.save(type + "_Dues_Report.pdf");
   }
 
@@ -3647,6 +3681,23 @@
       }
     });
 
+
+    // --- SMART SHOP POS UNIVERSAL PDF BRANDING ---
+    try {
+      const _pc = doc.internal.getNumberOfPages();
+      const _pw = doc.internal.pageSize.getWidth();
+      const _ph = doc.internal.pageSize.getHeight();
+      for (let _p = 1; _p <= _pc; _p++) {
+        doc.setPage(_p);
+        doc.setDrawColor(200, 200, 200);
+        doc.line(14, _ph - 11, _pw - 14, _ph - 11);
+        doc.setFontSize(8);
+        doc.setTextColor(95, 95, 95);
+        doc.setFont(undefined, "normal");
+        doc.text("Powered by Smart Shop POS  |  Software Contact: 03243981059", 14, _ph - 6);
+        doc.text("Page " + _p + " of " + _pc, _pw - 14, _ph - 6, { align: "right" });
+      }
+    } catch (_e) {}
     doc.save(`Selected_Dues_Statement_${todayStr}.pdf`);
   }
 
@@ -3760,6 +3811,23 @@
     });
 
     const cleanFileName = partyName.replace(/[^a-zA-Z0-9_-]/g, "_");
+
+    // --- SMART SHOP POS UNIVERSAL PDF BRANDING ---
+    try {
+      const _pc = doc.internal.getNumberOfPages();
+      const _pw = doc.internal.pageSize.getWidth();
+      const _ph = doc.internal.pageSize.getHeight();
+      for (let _p = 1; _p <= _pc; _p++) {
+        doc.setPage(_p);
+        doc.setDrawColor(200, 200, 200);
+        doc.line(14, _ph - 11, _pw - 14, _ph - 11);
+        doc.setFontSize(8);
+        doc.setTextColor(95, 95, 95);
+        doc.setFont(undefined, "normal");
+        doc.text("Powered by Smart Shop POS  |  Software Contact: 03243981059", 14, _ph - 6);
+        doc.text("Page " + _p + " of " + _pc, _pw - 14, _ph - 6, { align: "right" });
+      }
+    } catch (_e) {}
     doc.save(`${cleanFileName}_Ledger_${getLocalISODate(0)}.pdf`);
   }
 
@@ -4563,6 +4631,23 @@
       }
     });
 
+
+    // --- SMART SHOP POS UNIVERSAL PDF BRANDING ---
+    try {
+      const _pc = doc.internal.getNumberOfPages();
+      const _pw = doc.internal.pageSize.getWidth();
+      const _ph = doc.internal.pageSize.getHeight();
+      for (let _p = 1; _p <= _pc; _p++) {
+        doc.setPage(_p);
+        doc.setDrawColor(200, 200, 200);
+        doc.line(14, _ph - 11, _pw - 14, _ph - 11);
+        doc.setFontSize(8);
+        doc.setTextColor(95, 95, 95);
+        doc.setFont(undefined, "normal");
+        doc.text("Powered by Smart Shop POS  |  Software Contact: 03243981059", 14, _ph - 6);
+        doc.text("Page " + _p + " of " + _pc, _pw - 14, _ph - 6, { align: "right" });
+      }
+    } catch (_e) {}
     doc.save(`Selected_Net_Balance_${todayStr}.pdf`);
   }
 
