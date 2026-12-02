@@ -3561,7 +3561,7 @@
           <td class="fw-bold">${c._due}</td>
           <td class="fw-bold text-start ps-2">${c.name}</td>
           <td><span class="badge bg-secondary">${c.role}</span></td>
-          <td>${c.chequeNo || '-'}</td>
+          <td class="fw-semibold text-dark">${c.chequeNo || c._extractedChequeNo || '-'}</td>
           <td class="fw-bold text-primary">Rs. ${Number(c.amount).toLocaleString()}</td>
           <td>${statusBadge}</td>
           <td class="text-nowrap">${actionBtns}</td>
