@@ -4457,8 +4457,26 @@
     if (document.getElementById("duesGrandNet")) document.getElementById("duesGrandNet").innerText = "Rs. " + grandNet.toLocaleString();
     if (document.getElementById("custCountBadge")) document.getElementById("custCountBadge").innerText = custDuesArr.length + " Parties";
     if (document.getElementById("suppCountBadge")) document.getElementById("suppCountBadge").innerText = suppDuesArr.length + " Parties";
-    if (document.getElementById("duesCustomersBody")) document.getElementById("duesCustomersBody").innerHTML = custHtml || '<tr><td colspan="3" class="text-muted">No customer records.</td></tr>';
-    if (document.getElementById("duesSuppliersBody")) document.getElementById("duesSuppliersBody").innerHTML = suppHtml || '<tr><td colspan="3" class="text-muted">No supplier records.</td></tr>';
+    if (document.getElementById("customerDuesBody")) document.getElementById("customerDuesBody").innerHTML = custHtml || '<tr><td colspan="3" class="text-muted">No customer records.</td></tr>';
+    if (document.getElementById("supplierDuesBody")) document.getElementById("supplierDuesBody").innerHTML = suppHtml || '<tr><td colspan="3" class="text-muted">No supplier records.</td></tr>';
+    const filterVal = document.getElementById("duesFilterSelect") ? document.getElementById("duesFilterSelect").value : "ALL";
+    const custCol = document.getElementById("duesCustColumn");
+    const suppCol = document.getElementById("duesSuppColumn");
+    const custBox = document.getElementById("dueCardCustBox");
+    const suppBox = document.getElementById("dueCardSuppBox");
+    if (custCol && suppCol) {
+      if (filterVal === "Customer") {
+        custCol.className = "col-12"; suppCol.classList.add("d-none");
+        if (custBox) custBox.classList.remove("d-none"); if (suppBox) suppBox.classList.add("d-none");
+      } else if (filterVal === "Supplier") {
+        suppCol.className = "col-12"; custCol.classList.add("d-none");
+        if (suppBox) suppBox.classList.remove("d-none"); if (custBox) custBox.classList.add("d-none");
+      } else {
+        custCol.className = "col-12 col-md-6"; suppCol.className = "col-12 col-md-6";
+        custCol.classList.remove("d-none"); suppCol.classList.remove("d-none");
+        if (custBox) custBox.classList.remove("d-none"); if (suppBox) suppBox.classList.remove("d-none");
+      }
+    }
   };
 
   // --- 3. SELECT ALL + RICH NET BALANCE SUMMARY PDF FOR SELECTED PARTIES ---
@@ -4793,6 +4811,52 @@
       }
       setTimeout(activateUrlTab, 300);
     });
+  })();
+
+
+  // --- BULLETPROOF GLOBAL PDF FOOTER FOR ALL PDF FORMATS ---
+  (function() {
+    function stampSmartShopFooter(pdfDoc) {
+      try {
+        if (!pdfDoc || pdfDoc._smartShopStamped) return;
+        pdfDoc._smartShopStamped = true;
+        const pageCount = pdfDoc.internal.getNumberOfPages();
+        const pageWidth = pdfDoc.internal.pageSize.getWidth();
+        const pageHeight = pdfDoc.internal.pageSize.getHeight();
+        for (let i = 1; i <= pageCount; i++) {
+          pdfDoc.setPage(i);
+          pdfDoc.setDrawColor(200, 200, 200);
+          pdfDoc.line(14, pageHeight - 11, pageWidth - 14, pageHeight - 11);
+          pdfDoc.setFontSize(8);
+          pdfDoc.setTextColor(95, 95, 95);
+          pdfDoc.setFont(undefined, "normal");
+          pdfDoc.text("Powered by Smart Shop POS  |  Software Contact: 03243981059", 14, pageHeight - 6);
+          pdfDoc.text("Page " + i + " of " + pageCount, pageWidth - 14, pageHeight - 6, { align: "right" });
+        }
+      } catch (e) {}
+    }
+
+    function hookJsPdfLib(lib) {
+      if (!lib || !lib.jsPDF || lib.jsPDF.prototype._smartPosUniversalHook) return;
+      const origSave = lib.jsPDF.prototype.save;
+      lib.jsPDF.prototype.save = function(...args) {
+        stampSmartShopFooter(this);
+        return origSave.apply(this, args);
+      };
+      lib.jsPDF.prototype._smartPosUniversalHook = true;
+    }
+
+    if (window.jspdf) hookJsPdfLib(window.jspdf);
+    let _jspdfVal = window.jspdf;
+    try {
+      Object.defineProperty(window, "jspdf", {
+        configurable: true,
+        get() { return _jspdfVal; },
+        set(v) { _jspdfVal = v; hookJsPdfLib(v); }
+      });
+    } catch (e) {
+      setInterval(() => { if (window.jspdf) hookJsPdfLib(window.jspdf); }, 500);
+    }
   })();
 
 </script>
