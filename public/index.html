@@ -4662,45 +4662,179 @@
     alert("Copied: " + val);
   }
 
+
+  // --- PART A: FLOATING CALCULATOR (KEYBOARD, DRAG, MULTI-ENTRY BUTTON & PASTE) ---
+  let lastFocusedFormInput = null;
+  document.addEventListener("focusin", (e) => {
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") && e.target.id !== "bizCalcDisplay") {
+      lastFocusedFormInput = e.target;
+    }
+  });
+
+  function pasteBizCalcToFocusedInput() {
+    const val = (document.getElementById("bizCalcDisplay")?.value || "0").replace(/,/g, "");
+    navigator.clipboard?.writeText(val);
+    if (lastFocusedFormInput && !lastFocusedFormInput.readOnly && !lastFocusedFormInput.disabled) {
+      lastFocusedFormInput.value = val;
+      lastFocusedFormInput.dispatchEvent(new Event("input", { bubbles: true }));
+      lastFocusedFormInput.dispatchEvent(new Event("change", { bubbles: true }));
+      lastFocusedFormInput.focus();
+    } else {
+      alert("Copied: " + val + " (Kisi amount box par click karke Paste dabayein)");
+    }
+  }
+
+  openBizCalcModal = function() {
+    const el = document.getElementById("bizCalcOverlay");
+    if (el) el.style.display = "block";
+  };
+
+  document.addEventListener("keydown", (e) => {
+    const calcEl = document.getElementById("bizCalcOverlay");
+    if (!calcEl || calcEl.style.display === "none") return;
+
+    const active = document.activeElement;
+    const typingInOtherInput = active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA") && active.id !== "bizCalcDisplay";
+    if (typingInOtherInput) return;
+
+    const k = e.key;
+    if (/^[0-9]$/.test(k) || k === "." || k === "+" || k === "-" || k === "*" || k === "/") {
+      e.preventDefault();
+      calcPress(k);
+    } else if (k === "Enter" || k === "=") {
+      e.preventDefault();
+      calcPress("=");
+    } else if (k === "Backspace") {
+      e.preventDefault();
+      calcPress("DEL");
+    } else if (k === "Escape") {
+      e.preventDefault();
+      closeBizCalcModal();
+    } else if (k === "c" || k === "C" || k === "Delete") {
+      e.preventDefault();
+      calcPress("C");
+    }
+  });
+
+  // --- PART B: AUTO-OPEN TARGET TAB FROM URL (?tab=...) AFTER LOGIN ---
+  (function() {
+    const tabIdMap = {
+      dashboard: "#tabDashboard",
+      customers: "#tabCustomers",
+      suppliers: "#tabSuppliers",
+      ledger: "#tabLedger",
+      dues: "#tabDues",
+      transactions: "#tabAllTransactions",
+      reports: "#tabReports"
+    };
+
+    function activateUrlTab() {
+      const slug = new URLSearchParams(window.location.search).get("tab");
+      if (!slug || !tabIdMap[slug]) return;
+      const target = tabIdMap[slug];
+      const navLink = document.querySelector(`[data-bs-target="${target}"]`);
+      if (navLink && window.bootstrap && bootstrap.Tab) {
+        bootstrap.Tab.getOrCreateInstance(navLink).show();
+      } else if (navLink) {
+        navLink.click();
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      // 1. Inject Calc button inside Multi-Item Entry Modal header
+      const entryModalHeader = document.querySelector("#entryModal .modal-header");
+      if (entryModalHeader && !document.getElementById("entryModalCalcBtn")) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = "entryModalCalcBtn";
+        btn.className = "btn btn-sm btn-warning fw-bold text-dark ms-auto me-2";
+        btn.innerHTML = '<i class="fa-solid fa-calculator me-1"></i> Calc';
+        btn.onclick = openBizCalcModal;
+        const closeBtn = entryModalHeader.querySelector(".btn-close");
+        if (closeBtn) entryModalHeader.insertBefore(btn, closeBtn);
+        else entryModalHeader.appendChild(btn);
+      }
+
+      // 2. Make Floating Calculator Draggable on PC
+      const box = document.getElementById("bizCalcOverlay");
+      const header = document.getElementById("bizCalcDragHeader");
+      if (box && header) {
+        let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+        header.addEventListener("mousedown", (e) => {
+          if (e.target.tagName === "BUTTON") return;
+          dragging = true;
+          const rect = box.getBoundingClientRect();
+          box.style.left = rect.left + "px";
+          box.style.top = rect.top + "px";
+          box.style.right = "auto";
+          box.style.bottom = "auto";
+          startX = e.clientX;
+          startY = e.clientY;
+          origLeft = rect.left;
+          origTop = rect.top;
+        });
+        document.addEventListener("mousemove", (e) => {
+          if (!dragging) return;
+          box.style.left = Math.max(0, origLeft + (e.clientX - startX)) + "px";
+          box.style.top = Math.max(0, origTop + (e.clientY - startY)) + "px";
+        });
+        document.addEventListener("mouseup", () => { dragging = false; });
+      }
+
+      // 3. Watch for login completion and switch to ?tab=... automatically
+      const appEl = document.getElementById("mainAppScreen") || document.getElementById("appScreen") || document.querySelector(".tab-content");
+      if (appEl) {
+        const obs = new MutationObserver(() => {
+          if (appEl.offsetParent !== null) {
+            setTimeout(activateUrlTab, 80);
+          }
+        });
+        obs.observe(appEl, { attributes: true, attributeFilter: ["class", "style"] });
+      }
+      setTimeout(activateUrlTab, 300);
+    });
+  })();
+
 </script>
 
-<!-- BUSINESS CALCULATOR MODAL -->
-<div id="bizCalcOverlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.55); z-index:10000; align-items:center; justify-content:center; padding:12px;">
-  <div style="background:#1e293b; color:#fff; width:100%; max-width:340px; border-radius:14px; overflow:hidden; box-shadow:0 12px 30px rgba(0,0,0,0.4);">
-    <div style="padding:10px 14px; background:#0f172a; display:flex; justify-content:space-between; align-items:center;">
-      <strong style="font-size:14px;"><i class="fa-solid fa-calculator text-warning me-1"></i> M TEX Business Calculator</strong>
-      <button type="button" onclick="closeBizCalcModal()" style="background:none; border:none; color:#fff; font-size:22px; line-height:1;">&times;</button>
+<!-- FLOATING NON-BLOCKING BUSINESS CALCULATOR -->
+<div id="bizCalcOverlay" style="display:none; position:fixed; bottom:18px; right:18px; width:310px; max-width:92vw; background:#1e293b; color:#fff; border-radius:14px; overflow:hidden; box-shadow:0 14px 35px rgba(0,0,0,0.45); border:1px solid #475569; z-index:10650;">
+  <div id="bizCalcDragHeader" style="padding:9px 12px; background:#0f172a; display:flex; justify-content:space-between; align-items:center; cursor:move; user-select:none;">
+    <strong style="font-size:13px;"><i class="fa-solid fa-calculator text-warning me-1"></i> Smart Shop POS Calculator</strong>
+    <button type="button" onclick="closeBizCalcModal()" style="background:none; border:none; color:#fff; font-size:20px; line-height:1;">&times;</button>
+  </div>
+  <div style="padding:10px;">
+    <div id="bizCalcHistory" style="font-size:11px; color:#94a3b8; min-height:28px; max-height:42px; overflow-y:auto; text-align:right; margin-bottom:4px;"></div>
+    <input type="text" id="bizCalcDisplay" readonly value="0" style="width:100%; background:#0f172a; color:#38bdf8; border:1px solid #334155; border-radius:8px; padding:8px 10px; font-size:22px; font-weight:bold; text-align:right; margin-bottom:8px;">
+    <div class="d-grid gap-1" style="grid-template-columns: repeat(4, 1fr);">
+      <button type="button" class="btn btn-sm btn-danger fw-bold" onclick="calcPress('C')">AC</button>
+      <button type="button" class="btn btn-sm btn-secondary fw-bold" onclick="calcPress('DEL')">⌫</button>
+      <button type="button" class="btn btn-sm btn-warning fw-bold" onclick="calcPress('/')">÷</button>
+      <button type="button" class="btn btn-sm btn-warning fw-bold" onclick="calcPress('*')">×</button>
+
+      <button type="button" class="btn btn-sm btn-light fw-bold" onclick="calcPress('7')">7</button>
+      <button type="button" class="btn btn-sm btn-light fw-bold" onclick="calcPress('8')">8</button>
+      <button type="button" class="btn btn-sm btn-light fw-bold" onclick="calcPress('9')">9</button>
+      <button type="button" class="btn btn-sm btn-warning fw-bold" onclick="calcPress('-')">−</button>
+
+      <button type="button" class="btn btn-sm btn-light fw-bold" onclick="calcPress('4')">4</button>
+      <button type="button" class="btn btn-sm btn-light fw-bold" onclick="calcPress('5')">5</button>
+      <button type="button" class="btn btn-sm btn-light fw-bold" onclick="calcPress('6')">6</button>
+      <button type="button" class="btn btn-sm btn-warning fw-bold" onclick="calcPress('+')">+</button>
+
+      <button type="button" class="btn btn-sm btn-light fw-bold" onclick="calcPress('1')">1</button>
+      <button type="button" class="btn btn-sm btn-light fw-bold" onclick="calcPress('2')">2</button>
+      <button type="button" class="btn btn-sm btn-light fw-bold" onclick="calcPress('3')">3</button>
+      <button type="button" class="btn btn-sm btn-light fw-bold" onclick="calcPress('.')">.</button>
+
+      <button type="button" class="btn btn-sm btn-light fw-bold" onclick="calcPress('0')">0</button>
+      <button type="button" class="btn btn-sm btn-info fw-bold" onclick="calcPress('00')">00</button>
+      <button type="button" class="btn btn-sm btn-info fw-bold" onclick="calcPress('000')">000</button>
+      <button type="button" class="btn btn-sm btn-success fw-bold" onclick="calcPress('=')">=</button>
     </div>
-    <div style="padding:12px;">
-      <div id="bizCalcHistory" style="font-size:11px; color:#94a3b8; min-height:34px; max-height:48px; overflow-y:auto; text-align:right; margin-bottom:4px;"></div>
-      <input type="text" id="bizCalcDisplay" readonly value="0" style="width:100%; background:#0f172a; color:#38bdf8; border:1px solid #334155; border-radius:8px; padding:10px; font-size:24px; font-weight:bold; text-align:right; margin-bottom:10px;">
-      <div class="d-grid gap-2" style="grid-template-columns: repeat(4, 1fr);">
-        <button class="btn btn-danger fw-bold" onclick="calcPress('C')">AC</button>
-        <button class="btn btn-secondary fw-bold" onclick="calcPress('DEL')">⌫</button>
-        <button class="btn btn-warning fw-bold" onclick="calcPress('/')">÷</button>
-        <button class="btn btn-warning fw-bold" onclick="calcPress('*')">×</button>
-
-        <button class="btn btn-light fw-bold" onclick="calcPress('7')">7</button>
-        <button class="btn btn-light fw-bold" onclick="calcPress('8')">8</button>
-        <button class="btn btn-light fw-bold" onclick="calcPress('9')">9</button>
-        <button class="btn btn-warning fw-bold" onclick="calcPress('-')">−</button>
-
-        <button class="btn btn-light fw-bold" onclick="calcPress('4')">4</button>
-        <button class="btn btn-light fw-bold" onclick="calcPress('5')">5</button>
-        <button class="btn btn-light fw-bold" onclick="calcPress('6')">6</button>
-        <button class="btn btn-warning fw-bold" onclick="calcPress('+')">+</button>
-
-        <button class="btn btn-light fw-bold" onclick="calcPress('1')">1</button>
-        <button class="btn btn-light fw-bold" onclick="calcPress('2')">2</button>
-        <button class="btn btn-light fw-bold" onclick="calcPress('3')">3</button>
-        <button class="btn btn-light fw-bold" onclick="calcPress('.')">.</button>
-
-        <button class="btn btn-light fw-bold" onclick="calcPress('0')">0</button>
-        <button class="btn btn-info fw-bold" onclick="calcPress('00')">00</button>
-        <button class="btn btn-info fw-bold" onclick="calcPress('000')">000</button>
-        <button class="btn btn-success fw-bold" onclick="calcPress('=')">=</button>
-      </div>
-      <button class="btn btn-outline-info btn-sm w-100 fw-bold mt-2" onclick="copyBizCalcResult()"><i class="fa-regular fa-copy me-1"></i> Copy Result</button>
+    <div class="d-flex gap-1 mt-2">
+      <button type="button" class="btn btn-outline-info btn-sm flex-fill fw-bold" onclick="copyBizCalcResult()"><i class="fa-regular fa-copy me-1"></i> Copy</button>
+      <button type="button" class="btn btn-warning btn-sm flex-fill fw-bold text-dark" onclick="pasteBizCalcToFocusedInput()"><i class="fa-solid fa-paste me-1"></i> Paste in Box</button>
     </div>
   </div>
 </div>
