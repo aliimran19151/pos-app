@@ -4997,7 +4997,7 @@
     if (btnEl) btnEl.disabled = true;
     try {
       for (let i = 0; i < checked.length; i++) {
-        const name = checked[i].dataset.name || checked[i].value;
+        const name = checked[i].dataset.pname || checked[i].dataset.name;
         if (btnEl) {
           btnEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin me-1"></i> Downloading ${i + 1}/${checked.length}...`;
         }
