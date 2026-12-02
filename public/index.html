@@ -3514,7 +3514,7 @@
 
     const allCheques = (userTransactions || []).filter(t => t.method === "Cheque").map(t => {
       const due = t.chequeDate || t.date || "";
-      const status = t.chequeStatus || (due > todayStr ? "PENDING" : "CLEARED");
+      const status = (t.chequeStatus && t.chequeStatus !== "") ? t.chequeStatus : "PENDING";
       return { ...t, _due: due, _status: status };
     }).sort((a, b) => a._due.localeCompare(b._due));
 
