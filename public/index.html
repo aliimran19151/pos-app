@@ -4978,6 +4978,51 @@
     }
   };
 
+
+  // --- UPGRADE BATCH LEDGER PDF DESIGN TO PREMIUM FORMAT + RESTORE 700ms INDIVIDUAL DOWNLOADS ---
+  generateSinglePartyLedgerPDF = function(partyName, partyRole) {
+    if (typeof exportSinglePartyPDF === "function") {
+      exportSinglePartyPDF(partyName);
+    }
+  };
+
+  async function downloadBatchIndividualLedgers(chkSelector, roleLabel, btnEl) {
+    const checked = Array.from(document.querySelectorAll(chkSelector + ":checked"));
+    if (!checked.length) {
+      alert("Pehle kam az kam ek " + roleLabel + " select karein!");
+      return;
+    }
+    const origHtml = btnEl ? btnEl.innerHTML : "";
+    if (btnEl) btnEl.disabled = true;
+    try {
+      for (let i = 0; i < checked.length; i++) {
+        const name = checked[i].dataset.name || checked[i].value;
+        if (btnEl) {
+          btnEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin me-1"></i> Downloading ${i + 1}/${checked.length}...`;
+        }
+        if (name && typeof exportSinglePartyPDF === "function") {
+          exportSinglePartyPDF(name);
+        }
+        if (i < checked.length - 1) {
+          await new Promise(r => setTimeout(r, 700));
+        }
+      }
+    } finally {
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.innerHTML = origHtml || '<i class="fa-solid fa-file-pdf me-1"></i> Download Selected Ledgers (PDF)';
+      }
+    }
+  }
+
+  downloadSelectedCustomerLedgers = function(btn) {
+    return downloadBatchIndividualLedgers(".party-multi-chk", "Customer", btn || document.querySelector("[onclick*=downloadSelectedCustomerLedgers]"));
+  };
+
+  downloadSelectedSupplierLedgers = function(btn) {
+    return downloadBatchIndividualLedgers(".supp-multi-chk", "Supplier", btn || document.querySelector("[onclick*=downloadSelectedSupplierLedgers]"));
+  };
+
 </script>
 
 <!-- FLOATING NON-BLOCKING BUSINESS CALCULATOR -->
