@@ -2670,6 +2670,7 @@
     const partyObj = userParties.find(p => p.name.toLowerCase() === partyName.toLowerCase());
     const partyPhone = (partyObj && partyObj.phone) ? partyObj.phone : "-";
     const partyRole = (partyObj && partyObj.role) ? partyObj.role : "Party";
+    const partyKhataPg = (partyObj && partyObj.khataPage) ? " | Khata Pg: " + partyObj.khataPage : "";
 
     const fromDate = document.getElementById("ledgerFromDate") ? document.getElementById("ledgerFromDate").value : "";
     const toDate = document.getElementById("ledgerToDate") ? document.getElementById("ledgerToDate").value : "";
@@ -4858,6 +4859,39 @@
       setInterval(() => { if (window.jspdf) hookJsPdfLib(window.jspdf); }, 500);
     }
   })();
+
+
+  // --- DIRECT CALL TO exportSinglePartyPDF(name) FOR EACH SELECTED PARTY (700ms DELAY) ---
+  runSequentialPartyLedgerDownloads = async function(checkboxSelector, role, triggerBtn) {
+    const checked = Array.from(document.querySelectorAll(checkboxSelector + ":checked"));
+    if (!checked.length) {
+      alert("Pehle kam az kam ek " + role + " select karein!");
+      return;
+    }
+
+    const origHtml = triggerBtn ? triggerBtn.innerHTML : "";
+    if (triggerBtn) triggerBtn.disabled = true;
+
+    try {
+      for (let i = 0; i < checked.length; i++) {
+        const name = checked[i].dataset.name;
+        if (triggerBtn) {
+          triggerBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin me-1"></i> Downloading ${i + 1}/${checked.length}...`;
+        }
+        if (typeof exportSinglePartyPDF === "function") {
+          exportSinglePartyPDF(name);
+        }
+        if (i < checked.length - 1) {
+          await new Promise(resolve => setTimeout(resolve, 700));
+        }
+      }
+    } finally {
+      if (triggerBtn) {
+        triggerBtn.disabled = false;
+        triggerBtn.innerHTML = origHtml || '<i class="fa-solid fa-file-pdf me-1"></i> Download Selected Ledgers (PDF)';
+      }
+    }
+  };
 
 </script>
 
