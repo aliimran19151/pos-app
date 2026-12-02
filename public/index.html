@@ -376,13 +376,13 @@
       </div>
 
       <div class="nav flex-column nav-pills" role="tablist">
-        <button class="nav-link active text-start" data-bs-toggle="pill" data-bs-target="#tabDashboard"><i class="fa-solid fa-chart-line me-2"></i> POS Dashboard</button>
-        <button class="nav-link text-start" data-bs-toggle="pill" data-bs-target="#tabCustomers"><i class="fa-solid fa-users me-2"></i> Customers</button>
-        <button class="nav-link text-start" data-bs-toggle="pill" data-bs-target="#tabSuppliers"><i class="fa-solid fa-truck-field me-2"></i> Suppliers</button>
-        <button class="nav-link text-start" data-bs-toggle="pill" data-bs-target="#tabLedger"><i class="fa-solid fa-book-bookmark me-2"></i> Ledger Search</button>
-        <button class="nav-link text-start" data-bs-toggle="pill" data-bs-target="#tabDues"><i class="fa-solid fa-coins me-2"></i> Combined Dues</button>
-        <button class="nav-link text-start" data-bs-toggle="pill" data-bs-target="#tabAllTransactions" onclick="if(typeof renderAllTransactionsTab==='function') renderAllTransactionsTab();"><i class="fa-solid fa-list-check me-2"></i> All Transactions</button>
-        <button class="nav-link text-start" data-bs-toggle="pill" data-bs-target="#tabReports"><i class="fa-solid fa-file-invoice me-2"></i> Reports & Export</button>
+        <a href="?tab=dashboard" class="nav-link active text-start text-decoration-none d-block" data-bs-toggle="pill" data-bs-target="#tabDashboard"><i class="fa-solid fa-chart-line me-2"></i> POS Dashboard</a>
+        <a href="?tab=customers" class="nav-link text-start text-decoration-none d-block" data-bs-toggle="pill" data-bs-target="#tabCustomers"><i class="fa-solid fa-users me-2"></i> Customers</a>
+        <a href="?tab=suppliers" class="nav-link text-start text-decoration-none d-block" data-bs-toggle="pill" data-bs-target="#tabSuppliers"><i class="fa-solid fa-truck-field me-2"></i> Suppliers</a>
+        <a href="?tab=ledger" class="nav-link text-start text-decoration-none d-block" data-bs-toggle="pill" data-bs-target="#tabLedger"><i class="fa-solid fa-book-bookmark me-2"></i> Ledger Search</a>
+        <a href="?tab=dues" class="nav-link text-start text-decoration-none d-block" data-bs-toggle="pill" data-bs-target="#tabDues"><i class="fa-solid fa-coins me-2"></i> Combined Dues</a>
+        <a href="?tab=transactions" class="nav-link text-start text-decoration-none d-block" data-bs-toggle="pill" data-bs-target="#tabAllTransactions" onclick="if(typeof renderAllTransactionsTab==='function') renderAllTransactionsTab();"><i class="fa-solid fa-list-check me-2"></i> All Transactions</a>
+        <a href="?tab=reports" class="nav-link text-start text-decoration-none d-block" data-bs-toggle="pill" data-bs-target="#tabReports"><i class="fa-solid fa-file-invoice me-2"></i> Reports & Export</a>
         <button class="nav-link text-start text-danger mt-4" onclick="handleLogout()"><i class="fa-solid fa-right-from-bracket me-2"></i> Logout</button>
       </div>
     </div>
@@ -392,7 +392,10 @@
         <div class="tab-pane fade show active" id="tabDashboard">
           <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
             <h5 class="fw-bold mb-0 text-truncate" id="dashWelcomeTitle">Dashboard</h5>
-            <button class="btn btn-primary fw-bold btn-sm text-nowrap" onclick="openEntryModal()"><i class="fa-solid fa-plus-circle me-1"></i> Multi-Item Entry</button>
+            <div class="d-flex gap-2">
+              <button class="btn btn-dark fw-bold btn-sm text-nowrap" onclick="openBizCalcModal()"><i class="fa-solid fa-calculator me-1"></i> Calculator</button>
+              <button class="btn btn-primary fw-bold btn-sm text-nowrap" onclick="openEntryModal()"><i class="fa-solid fa-plus-circle me-1"></i> Multi-Item Entry</button>
+            </div>
           </div>
 
           <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
@@ -422,6 +425,38 @@
             <div class="col-6 col-md-3"><div class="card card-stat p-2 p-md-3 bg-white"><small class="text-muted fw-bold" style="font-size: 11px;">SUPPLIER PAYABLE</small><h4 class="fw-bold text-warning mb-0" id="dashTotalSupplierDue">Rs. 0</h4></div></div>
             <div class="col-6 col-md-3"><div class="card card-stat p-2 p-md-3 bg-white"><small class="text-muted fw-bold" style="font-size: 11px;">TOTAL SALES</small><h4 class="fw-bold text-success mb-0" id="dashTotalSales">Rs. 0</h4></div></div>
             <div class="col-6 col-md-3"><div class="card card-stat p-2 p-md-3 bg-white"><small class="text-muted fw-bold" style="font-size: 11px;">TOTAL RETURNS</small><h4 class="fw-bold text-primary mb-0" id="dashTotalReturns">Rs. 0</h4></div></div>
+          </div>
+
+          <!-- CASH FLOW BAR -->
+          <div class="row g-2 mb-3">
+            <div class="col-4"><div class="card card-stat p-2 bg-success-subtle border-success"><small class="fw-bold text-success" style="font-size:10px;">CASH IN (WASOOLI)</small><h6 class="fw-bold text-success mb-0" id="dashCashInVal">Rs. 0</h6></div></div>
+            <div class="col-4"><div class="card card-stat p-2 bg-danger-subtle border-danger"><small class="fw-bold text-danger" style="font-size:10px;">CASH OUT (ADAIGI)</small><h6 class="fw-bold text-danger mb-0" id="dashCashOutVal">Rs. 0</h6></div></div>
+            <div class="col-4"><div class="card card-stat p-2 bg-primary-subtle border-primary"><small class="fw-bold text-primary" style="font-size:10px;">NET CASH FLOW</small><h6 class="fw-bold text-primary mb-0" id="dashNetCashVal">Rs. 0</h6></div></div>
+          </div>
+
+          <!-- TOP 5 DUES & QUICK NOTES -->
+          <div class="row g-2 mb-3">
+            <div class="col-12 col-md-4">
+              <div class="card card-stat p-2 bg-white h-100">
+                <h6 class="fw-bold text-danger mb-2" style="font-size:12.5px;"><i class="fa-solid fa-arrow-trend-up me-1"></i> Top 5 Bakiya Customers</h6>
+                <div id="dashTop5CustList" class="small text-muted">No dues yet.</div>
+              </div>
+            </div>
+            <div class="col-12 col-md-4">
+              <div class="card card-stat p-2 bg-white h-100">
+                <h6 class="fw-bold text-warning mb-2" style="font-size:12.5px;"><i class="fa-solid fa-arrow-trend-down me-1"></i> Top 5 Payable Suppliers</h6>
+                <div id="dashTop5SuppList" class="small text-muted">No payables yet.</div>
+              </div>
+            </div>
+            <div class="col-12 col-md-4">
+              <div class="card card-stat p-2 bg-warning-subtle border-warning h-100">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <h6 class="fw-bold text-dark mb-0" style="font-size:12.5px;"><i class="fa-solid fa-note-sticky me-1"></i> Quick Dukan Notes</h6>
+                  <small class="text-success fw-bold" id="quickNoteSavedTag" style="font-size:10px;">Auto-Saved</small>
+                </div>
+                <textarea id="dashQuickNotesBox" class="form-control form-control-sm bg-white" rows="4" style="font-size:12px;" placeholder="Rozmarra ke kaam ya reminders yahan likhein..." oninput="saveDashQuickNotes()"></textarea>
+              </div>
+            </div>
           </div>
 
           <div class="row g-3 mb-3">
@@ -489,6 +524,7 @@
             </div>
             <div id="custMultiSelectBar" class="d-none d-flex align-items-center gap-2 bg-primary-subtle border border-primary rounded px-2 py-1">
               <span class="fw-bold small text-primary">Selected (<span id="custSelectedCount">0</span>)</span>
+              <button class="btn btn-sm btn-primary fw-bold py-0 px-2" style="font-size:12px;" onclick="toggleSelectAllPartyRows('cust')">Select All</button>
               <button class="btn btn-sm btn-danger fw-bold py-0 px-2" style="font-size:12px;" onclick="downloadSelectedCustomerLedgers()">
                 <i class="fa-solid fa-file-pdf me-1"></i> Download Selected PDFs
               </button>
@@ -526,6 +562,7 @@
             </div>
             <div id="suppMultiSelectBar" class="d-none d-flex align-items-center gap-2 bg-warning-subtle border border-warning rounded px-2 py-1">
               <span class="fw-bold small text-dark">Selected (<span id="suppSelectedCount">0</span>)</span>
+              <button class="btn btn-sm btn-primary fw-bold py-0 px-2" style="font-size:12px;" onclick="toggleSelectAllPartyRows('supp')">Select All</button>
               <button class="btn btn-sm btn-danger fw-bold py-0 px-2" style="font-size:12px;" onclick="downloadSelectedSupplierLedgers()">
                 <i class="fa-solid fa-file-pdf me-1"></i> Download Selected PDFs
               </button>
@@ -1173,6 +1210,10 @@
       <div class="mb-2">
         <label class="form-label small fw-bold mb-1">Phone Number</label>
         <input type="text" id="editPartyNewPhone" class="form-control" style="font-size:16px;" placeholder="03001234567">
+      </div>
+      <div class="mb-2">
+        <label class="form-label small fw-bold mb-1">Manual Khata Page No.</label>
+        <input type="text" id="editPartyKhataPage" class="form-control" style="font-size:16px;" placeholder="e.g. Pg 42">
       </div>
       <small class="text-muted d-block mt-1"><i class="fa-solid fa-circle-info me-1"></i> Naam tabdeel karne se is party ki saari purani entries bhi naye naam par update ho jayengi.</small>
     </div>
@@ -4216,6 +4257,453 @@
   }
 
 
+
+  // --- 0. REMEMBER ME CHECKBOX STRICT CONTROL ---
+  document.addEventListener("DOMContentLoaded", () => {
+    const remChk = document.getElementById("rememberMeChk") || document.querySelector("#authScreen input[type='checkbox']");
+    if (remChk) {
+      remChk.addEventListener("change", () => {
+        if (!remChk.checked) {
+          localStorage.removeItem("pos_remember_phone");
+          localStorage.removeItem("pos_remember_pass");
+        }
+      });
+    }
+  });
+
+  // --- 1. EDIT PARTY KHATA PAGE NO. SUPPORT ---
+  const _origOpenEditPartyModal = openEditPartyModal;
+  openEditPartyModal = function(name, role) {
+    _origOpenEditPartyModal(name, role);
+    const pObj = (userParties || []).find(p => p.name.toLowerCase() === name.toLowerCase() && p.role === role);
+    const pgEl = document.getElementById("editPartyKhataPage");
+    if (pgEl) pgEl.value = (pObj && pObj.khataPage) ? pObj.khataPage : "";
+  };
+
+  const _origSaveEditedParty = saveEditedParty;
+  saveEditedParty = async function() {
+    const oldName = document.getElementById("editPartyOldName").value;
+    const role = document.getElementById("editPartyRole").value;
+    const newName = document.getElementById("editPartyNewName").value.trim().replace(/\s+/g, " ");
+    const khataPage = (document.getElementById("editPartyKhataPage")?.value || "").trim();
+    await _origSaveEditedParty();
+    const pObj = (userParties || []).find(p => p.role === role && p.name.toLowerCase() === newName.toLowerCase());
+    if (pObj) {
+      pObj.khataPage = khataPage;
+      renderPartiesTables();
+      renderDuesLists();
+      await saveToServer();
+    }
+  };
+
+  function getPartyKhataBadge(name, role) {
+    const pObj = (userParties || []).find(p => p.role === role && (p.name || "").toLowerCase() === (name || "").toLowerCase());
+    if (pObj && pObj.khataPage) {
+      return ` <span class="badge bg-info-subtle text-dark border border-info ms-1" style="font-size:10px;">Pg: ${pObj.khataPage}</span>`;
+    }
+    return "";
+  }
+
+  // --- 2. COMBINED DUES: INCLUDE NIL (0) BALANCE + TEMPORARY HIDE PARTIES FILTER ---
+  let hiddenDuesParties = new Set();
+
+  function toggleDuesHidePanel() {
+    let panel = document.getElementById("duesHideFilterPanel");
+    if (!panel) {
+      const duesTab = document.getElementById("tabDues");
+      const firstRow = duesTab.querySelector(".d-flex");
+      panel = document.createElement("div");
+      panel.id = "duesHideFilterPanel";
+      panel.className = "card card-stat p-2 bg-light border-secondary mb-3 d-none";
+      firstRow.insertAdjacentElement("afterend", panel);
+    }
+    panel.classList.toggle("d-none");
+    if (!panel.classList.contains("d-none")) renderDuesHidePanel();
+  }
+
+  function renderDuesHidePanel() {
+    const panel = document.getElementById("duesHideFilterPanel");
+    if (!panel) return;
+    const q = (document.getElementById("duesHideSearchBox")?.value || "").toLowerCase().trim();
+    const allMap = new Map();
+    (userParties || []).forEach(p => allMap.set(`${p.role}::${p.name}`, { role: p.role, name: p.name }));
+    (userTransactions || []).forEach(t => allMap.set(`${t.role}::${t.name}`, { role: t.role, name: t.name }));
+    const items = Array.from(allMap.values()).sort((a, b) => a.name.localeCompare(b.name));
+
+    let checksHtml = "";
+    items.forEach(item => {
+      if (q && !item.name.toLowerCase().includes(q)) return;
+      const key = `${item.role}::${item.name}`;
+      const isVisible = !hiddenDuesParties.has(key);
+      const escKey = key.replace(/"/g, "&quot;");
+      checksHtml += `
+        <label class="border rounded px-2 py-1 bg-white d-inline-flex align-items-center gap-1 m-1" style="font-size:11.5px; cursor:pointer;">
+          <input type="checkbox" ${isVisible ? "checked" : ""} data-hkey="${escKey}" onchange="toggleDuesPartyVisibility(this)">
+          <span class="fw-bold">${item.name}</span>
+          <small class="text-muted">(${item.role === "Customer" ? "C" : "S"})</small>
+        </label>
+      `;
+    });
+
+    panel.innerHTML = `
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <strong class="small text-dark"><i class="fa-solid fa-eye-slash me-1"></i> Tick = Show in Combined Dues | Untick = Temporarily Hide (${hiddenDuesParties.size} Hidden)</strong>
+        <div class="d-flex gap-1">
+          <input type="text" id="duesHideSearchBox" class="form-control form-control-sm" style="width:150px;" placeholder="Search party..." value="${q}" oninput="renderDuesHidePanel()">
+          <button class="btn btn-sm btn-outline-primary fw-bold" onclick="hiddenDuesParties.clear(); renderDuesHidePanel(); renderDuesLists();">Show All</button>
+        </div>
+      </div>
+      <div style="max-height:150px; overflow-y:auto;">${checksHtml || "<span class='text-muted small'>No parties</span>"}</div>
+    `;
+  }
+
+  function toggleDuesPartyVisibility(el) {
+    const key = el.dataset.hkey;
+    if (el.checked) hiddenDuesParties.delete(key);
+    else hiddenDuesParties.add(key);
+    renderDuesLists();
+    renderDuesHidePanel();
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const duesHeader = document.querySelector("#tabDues .d-flex .d-flex");
+    if (duesHeader && !document.getElementById("btnToggleDuesHideFilter")) {
+      const btn = document.createElement("button");
+      btn.id = "btnToggleDuesHideFilter";
+      btn.className = "btn btn-sm btn-outline-dark fw-bold";
+      btn.innerHTML = '<i class="fa-solid fa-filter me-1"></i> Hide/Show Parties';
+      btn.onclick = toggleDuesHidePanel;
+      duesHeader.prepend(btn);
+    }
+  });
+
+  renderDuesLists = function() {
+    let custMap = {}, suppMap = {};
+    (userParties || []).forEach(p => {
+      if (p.role === "Customer") custMap[p.name] = { total: 0, paid: 0 };
+      if (p.role === "Supplier") suppMap[p.name] = { total: 0, paid: 0 };
+    });
+
+    (userTransactions || []).forEach(t => {
+      if (t.role === "Customer") {
+        if (!custMap[t.name]) custMap[t.name] = { total: 0, paid: 0 };
+        if (t.type === "SALE_CREDIT") custMap[t.name].total += t.amount;
+        else if (t.type === "PAYMENT_REC" || t.type === "SALE_RETURN") custMap[t.name].paid += t.amount;
+      } else {
+        if (!suppMap[t.name]) suppMap[t.name] = { total: 0, paid: 0 };
+        if (t.type === "PURCHASE_CREDIT") suppMap[t.name].total += t.amount;
+        else if (t.type === "PAYMENT_PAID" || t.type === "PURCHASE_RETURN") suppMap[t.name].paid += t.amount;
+      }
+    });
+
+    const duesSort = document.getElementById("duesSortSelect") ? document.getElementById("duesSortSelect").value : "HIGH_BAL";
+    const sortDues = (arr) => arr.sort((a, b) => {
+      if (duesSort === "HIGH_BAL") return b.net - a.net;
+      if (duesSort === "LOW_BAL") return a.net - b.net;
+      if (duesSort === "AZ") return a.name.localeCompare(b.name);
+      if (duesSort === "ZA") return b.name.localeCompare(a.name);
+      return 0;
+    });
+
+    const duesQuery = (document.getElementById("duesSearchInput")?.value || "").toLowerCase().trim();
+    const custDuesArr = sortDues(Object.keys(custMap)
+      .filter(c => !hiddenDuesParties.has(`Customer::${c}`))
+      .map(c => ({ name: c, net: custMap[c].total - custMap[c].paid }))
+      .filter(x => !duesQuery || x.name.toLowerCase().includes(duesQuery)));
+
+    const suppDuesArr = sortDues(Object.keys(suppMap)
+      .filter(s => !hiddenDuesParties.has(`Supplier::${s}`))
+      .map(s => ({ name: s, net: suppMap[s].total - suppMap[s].paid }))
+      .filter(x => !duesQuery || x.name.toLowerCase().includes(duesQuery)));
+
+    let custHtml = "", suppHtml = "";
+    let grandCust = 0, grandSupp = 0;
+
+    custDuesArr.forEach(item => {
+      grandCust += item.net;
+      let safeC = item.name.replace(/'/g, "\\'");
+      let escName = item.name.replace(/"/g, "&quot;");
+      let pgBadge = getPartyKhataBadge(item.name, "Customer");
+      let nilBadge = item.net === 0 ? ' <span class="badge bg-secondary-subtle text-secondary border" style="font-size:10px;">Nil</span>' : "";
+      let balCls = item.net === 0 ? "text-muted" : "text-danger";
+      custHtml += `
+        <tr>
+          <td class="fw-bold text-start ps-2"><div class="party-name-cell-flex"><input type="checkbox" class="form-check-input me-2 dues-party-chk" data-role="Customer" data-name="${escName}" data-net="${item.net}" onchange="updateDuesSelectionBar()"><span>${item.name}${pgBadge}${nilBadge}</span></div></td>
+          <td class="fw-bold ${balCls}">Rs. ${item.net.toLocaleString()}</td>
+          <td><button class="btn btn-sm btn-outline-primary py-0 fw-bold" style="font-size:11px;" onclick="viewPartyLedger('${safeC}', 'Customer')">View</button></td>
+        </tr>
+      `;
+    });
+
+    suppDuesArr.forEach(item => {
+      grandSupp += item.net;
+      let safeS = item.name.replace(/'/g, "\\'");
+      let escName = item.name.replace(/"/g, "&quot;");
+      let pgBadge = getPartyKhataBadge(item.name, "Supplier");
+      let nilBadge = item.net === 0 ? ' <span class="badge bg-secondary-subtle text-secondary border" style="font-size:10px;">Nil</span>' : "";
+      let balCls = item.net === 0 ? "text-muted" : "text-warning";
+      suppHtml += `
+        <tr>
+          <td class="fw-bold text-start ps-2"><div class="party-name-cell-flex"><input type="checkbox" class="form-check-input me-2 dues-party-chk" data-role="Supplier" data-name="${escName}" data-net="${item.net}" onchange="updateDuesSelectionBar()"><span>${item.name}${pgBadge}${nilBadge}</span></div></td>
+          <td class="fw-bold ${balCls}">Rs. ${item.net.toLocaleString()}</td>
+          <td><button class="btn btn-sm btn-outline-primary py-0 fw-bold" style="font-size:11px;" onclick="viewPartyLedger('${safeS}', 'Supplier')">View</button></td>
+        </tr>
+      `;
+    });
+
+    let grandNet = grandCust - grandSupp;
+    if (document.getElementById("duesGrandCust")) document.getElementById("duesGrandCust").innerText = "Rs. " + grandCust.toLocaleString();
+    if (document.getElementById("duesGrandSupp")) document.getElementById("duesGrandSupp").innerText = "Rs. " + grandSupp.toLocaleString();
+    if (document.getElementById("duesGrandNet")) document.getElementById("duesGrandNet").innerText = "Rs. " + grandNet.toLocaleString();
+    if (document.getElementById("custCountBadge")) document.getElementById("custCountBadge").innerText = custDuesArr.length + " Parties";
+    if (document.getElementById("suppCountBadge")) document.getElementById("suppCountBadge").innerText = suppDuesArr.length + " Parties";
+    if (document.getElementById("duesCustomersBody")) document.getElementById("duesCustomersBody").innerHTML = custHtml || '<tr><td colspan="3" class="text-muted">No customer records.</td></tr>';
+    if (document.getElementById("duesSuppliersBody")) document.getElementById("duesSuppliersBody").innerHTML = suppHtml || '<tr><td colspan="3" class="text-muted">No supplier records.</td></tr>';
+  };
+
+  // --- 3. SELECT ALL + RICH NET BALANCE SUMMARY PDF FOR SELECTED PARTIES ---
+  function toggleSelectAllPartyRows(prefix) {
+    const cls = prefix === "cust" ? ".party-multi-chk" : ".supp-multi-chk";
+    const chks = Array.from(document.querySelectorAll(cls)).filter(c => c.closest("tr").style.display !== "none");
+    const allChecked = chks.length > 0 && chks.every(c => c.checked);
+    chks.forEach(c => c.checked = !allChecked);
+    if (prefix === "cust" && typeof updateCustMultiSelectBar === "function") updateCustMultiSelectBar();
+    if (prefix === "supp" && typeof updateSuppMultiSelectBar === "function") updateSuppMultiSelectBar();
+  }
+
+  function generateCombinedNetBalancePDF(partyItems, titleLabel) {
+    if (!partyItems || partyItems.length === 0) return alert("Please select at least 1 party.");
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    const bizName = (document.getElementById("sidebarBizName")?.innerText || "M TEX").trim();
+    const todayStr = getLocalISODate(0);
+
+    doc.setFillColor(13, 110, 253);
+    doc.rect(0, 0, 210, 28, "F");
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(16);
+    doc.setFont(undefined, "bold");
+    doc.text(bizName.toUpperCase(), 14, 12);
+    doc.setFontSize(10);
+    doc.setFont(undefined, "normal");
+    doc.text(titleLabel || "SELECTED PARTIES NET BALANCE STATEMENT", 14, 19);
+    doc.text(`Date: ${todayStr}  |  Selected Parties: ${partyItems.length}`, 14, 25);
+
+    doc.setTextColor(0, 0, 0);
+    const rows = [];
+    let grandTotal = 0;
+
+    partyItems.forEach((item, idx) => {
+      let totalDebit = 0, totalCredit = 0;
+      (userTransactions || []).forEach(t => {
+        if (t.name === item.name && t.role === item.role) {
+          if (item.role === "Customer") {
+            if (t.type === "SALE_CREDIT") totalDebit += Number(t.amount || 0);
+            else if (t.type === "PAYMENT_REC" || t.type === "SALE_RETURN") totalCredit += Number(t.amount || 0);
+          } else {
+            if (t.type === "PURCHASE_CREDIT") totalDebit += Number(t.amount || 0);
+            else if (t.type === "PAYMENT_PAID" || t.type === "PURCHASE_RETURN") totalCredit += Number(t.amount || 0);
+          }
+        }
+      });
+      const net = totalDebit - totalCredit;
+      grandTotal += net;
+      const pObj = (userParties || []).find(p => (p.name || "").toLowerCase() === item.name.toLowerCase() && p.role === item.role);
+      const pgInfo = (pObj && pObj.khataPage) ? `Pg ${pObj.khataPage}` : "-";
+      rows.push([
+        idx + 1,
+        item.name,
+        pgInfo,
+        "Rs. " + totalDebit.toLocaleString(),
+        "Rs. " + totalCredit.toLocaleString(),
+        "Rs. " + net.toLocaleString()
+      ]);
+    });
+
+    rows.push(["", "GRAND NET BALANCE", "", "", "", "Rs. " + grandTotal.toLocaleString()]);
+
+    doc.autoTable({
+      startY: 34,
+      head: [["#", "Party Name", "Khata Pg", "Total Bill/Udhar", "Total Jama/Paid", "Net Balance"]],
+      body: rows,
+      theme: "striped",
+      styles: { fontSize: 9, cellPadding: 3 },
+      headStyles: { fillColor: [33, 37, 41], textColor: [255, 255, 255], fontStyle: "bold" },
+      columnStyles: {
+        0: { halign: "center", cellWidth: 10 },
+        3: { halign: "right" },
+        4: { halign: "right" },
+        5: { halign: "right", fontStyle: "bold" }
+      },
+      didParseCell: function(data) {
+        if (data.row.index === rows.length - 1) {
+          data.cell.styles.fontStyle = "bold";
+          data.cell.styles.fillColor = [220, 235, 255];
+          data.cell.styles.textColor = [13, 110, 253];
+        }
+      }
+    });
+
+    doc.save(`Selected_Net_Balance_${todayStr}.pdf`);
+  }
+
+  downloadSelectedCustomerLedgers = function() {
+    const chks = document.querySelectorAll(".party-multi-chk:checked");
+    const items = Array.from(chks).map(c => ({ name: c.dataset.pname, role: "Customer" }));
+    generateCombinedNetBalancePDF(items, "SELECTED CUSTOMERS NET BALANCE STATEMENT");
+  };
+
+  downloadSelectedSupplierLedgers = function() {
+    const chks = document.querySelectorAll(".supp-multi-chk:checked");
+    const items = Array.from(chks).map(c => ({ name: c.dataset.pname, role: "Supplier" }));
+    generateCombinedNetBalancePDF(items, "SELECTED SUPPLIERS NET BALANCE STATEMENT");
+  };
+
+  downloadSelectedIndividualLedgers = function() {
+    if (selectedBatchParties.size === 0) return;
+    const items = Array.from(selectedBatchParties).map(key => {
+      const [role, ...rest] = key.split("::");
+      return { role, name: rest.join("::") };
+    });
+    generateCombinedNetBalancePDF(items, "SELECTED PARTIES COMBINED NET BALANCE STATEMENT");
+  };
+
+  // --- 4. DASHBOARD WIDGETS + BUSINESS CALCULATOR (0, 00, 000) ---
+  function updateExtraDashboardWidgets() {
+    let cashIn = 0, cashOut = 0;
+    const custBal = {}, suppBal = {};
+    (userTransactions || []).forEach(t => {
+      const amt = Number(t.amount || 0);
+      if (t.type === "PAYMENT_REC" || t.type === "SALE_CASH") cashIn += amt;
+      if (t.type === "PAYMENT_PAID" || t.type === "PURCHASE_CASH") cashOut += amt;
+
+      if (t.role === "Customer") {
+        custBal[t.name] = (custBal[t.name] || 0) + (t.type === "SALE_CREDIT" ? amt : (t.type === "PAYMENT_REC" || t.type === "SALE_RETURN" ? -amt : 0));
+      } else {
+        suppBal[t.name] = (suppBal[t.name] || 0) + (t.type === "PURCHASE_CREDIT" ? amt : (t.type === "PAYMENT_PAID" || t.type === "PURCHASE_RETURN" ? -amt : 0));
+      }
+    });
+
+    if (document.getElementById("dashCashInVal")) document.getElementById("dashCashInVal").innerText = "Rs. " + cashIn.toLocaleString();
+    if (document.getElementById("dashCashOutVal")) document.getElementById("dashCashOutVal").innerText = "Rs. " + cashOut.toLocaleString();
+    if (document.getElementById("dashNetCashVal")) document.getElementById("dashNetCashVal").innerText = "Rs. " + (cashIn - cashOut).toLocaleString();
+
+    const topC = Object.entries(custBal).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const topS = Object.entries(suppBal).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+    const cEl = document.getElementById("dashTop5CustList");
+    if (cEl) {
+      cEl.innerHTML = topC.length ? topC.map(([n, v]) => `<div class="d-flex justify-content-between border-bottom py-1" style="cursor:pointer;" onclick="viewPartyLedger('${n.replace(/'/g, "\\'")}','Customer')"><span class="fw-bold text-dark text-truncate">${n}</span><span class="fw-bold text-danger">Rs. ${v.toLocaleString()}</span></div>`).join("") : "No customer dues.";
+    }
+    const sEl = document.getElementById("dashTop5SuppList");
+    if (sEl) {
+      sEl.innerHTML = topS.length ? topS.map(([n, v]) => `<div class="d-flex justify-content-between border-bottom py-1" style="cursor:pointer;" onclick="viewPartyLedger('${n.replace(/'/g, "\\'")}','Supplier')"><span class="fw-bold text-dark text-truncate">${n}</span><span class="fw-bold text-warning">Rs. ${v.toLocaleString()}</span></div>`).join("") : "No supplier payables.";
+    }
+
+    const noteBox = document.getElementById("dashQuickNotesBox");
+    if (noteBox && !noteBox.dataset.loaded) {
+      noteBox.value = localStorage.getItem("mtex_quick_notes") || "";
+      noteBox.dataset.loaded = "1";
+    }
+  }
+
+  function saveDashQuickNotes() {
+    const val = document.getElementById("dashQuickNotesBox")?.value || "";
+    localStorage.setItem("mtex_quick_notes", val);
+  }
+
+  const _origRenderCharts = renderCharts;
+  renderCharts = function(...args) {
+    _origRenderCharts(...args);
+    updateExtraDashboardWidgets();
+  };
+
+  let bizCalcExpr = "";
+  function openBizCalcModal() {
+    document.getElementById("bizCalcOverlay").style.display = "flex";
+  }
+  function closeBizCalcModal() {
+    document.getElementById("bizCalcOverlay").style.display = "none";
+  }
+  function calcPress(val) {
+    const disp = document.getElementById("bizCalcDisplay");
+    const hist = document.getElementById("bizCalcHistory");
+    if (val === "C") {
+      bizCalcExpr = "";
+      disp.value = "0";
+      return;
+    }
+    if (val === "DEL") {
+      bizCalcExpr = bizCalcExpr.slice(0, -1);
+      disp.value = bizCalcExpr || "0";
+      return;
+    }
+    if (val === "=") {
+      try {
+        if (!bizCalcExpr) return;
+        const clean = bizCalcExpr.replace(/[^0-9+\-*/.]/g, "");
+        const res = Function(`"use strict"; return (${clean})`)();
+        const finalRes = Number.isFinite(res) ? Math.round(res * 100) / 100 : 0;
+        hist.innerHTML = `<div>${clean} = <strong class="text-white">${finalRes.toLocaleString()}</strong></div>` + hist.innerHTML;
+        bizCalcExpr = String(finalRes);
+        disp.value = finalRes.toLocaleString();
+      } catch (e) {
+        disp.value = "Error";
+        bizCalcExpr = "";
+      }
+      return;
+    }
+    bizCalcExpr += val;
+    disp.value = bizCalcExpr;
+  }
+  function copyBizCalcResult() {
+    const val = (document.getElementById("bizCalcDisplay")?.value || "0").replace(/,/g, "");
+    navigator.clipboard?.writeText(val);
+    alert("Copied: " + val);
+  }
+
 </script>
+
+<!-- BUSINESS CALCULATOR MODAL -->
+<div id="bizCalcOverlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.55); z-index:10000; align-items:center; justify-content:center; padding:12px;">
+  <div style="background:#1e293b; color:#fff; width:100%; max-width:340px; border-radius:14px; overflow:hidden; box-shadow:0 12px 30px rgba(0,0,0,0.4);">
+    <div style="padding:10px 14px; background:#0f172a; display:flex; justify-content:space-between; align-items:center;">
+      <strong style="font-size:14px;"><i class="fa-solid fa-calculator text-warning me-1"></i> M TEX Business Calculator</strong>
+      <button type="button" onclick="closeBizCalcModal()" style="background:none; border:none; color:#fff; font-size:22px; line-height:1;">&times;</button>
+    </div>
+    <div style="padding:12px;">
+      <div id="bizCalcHistory" style="font-size:11px; color:#94a3b8; min-height:34px; max-height:48px; overflow-y:auto; text-align:right; margin-bottom:4px;"></div>
+      <input type="text" id="bizCalcDisplay" readonly value="0" style="width:100%; background:#0f172a; color:#38bdf8; border:1px solid #334155; border-radius:8px; padding:10px; font-size:24px; font-weight:bold; text-align:right; margin-bottom:10px;">
+      <div class="d-grid gap-2" style="grid-template-columns: repeat(4, 1fr);">
+        <button class="btn btn-danger fw-bold" onclick="calcPress('C')">AC</button>
+        <button class="btn btn-secondary fw-bold" onclick="calcPress('DEL')">⌫</button>
+        <button class="btn btn-warning fw-bold" onclick="calcPress('/')">÷</button>
+        <button class="btn btn-warning fw-bold" onclick="calcPress('*')">×</button>
+
+        <button class="btn btn-light fw-bold" onclick="calcPress('7')">7</button>
+        <button class="btn btn-light fw-bold" onclick="calcPress('8')">8</button>
+        <button class="btn btn-light fw-bold" onclick="calcPress('9')">9</button>
+        <button class="btn btn-warning fw-bold" onclick="calcPress('-')">−</button>
+
+        <button class="btn btn-light fw-bold" onclick="calcPress('4')">4</button>
+        <button class="btn btn-light fw-bold" onclick="calcPress('5')">5</button>
+        <button class="btn btn-light fw-bold" onclick="calcPress('6')">6</button>
+        <button class="btn btn-warning fw-bold" onclick="calcPress('+')">+</button>
+
+        <button class="btn btn-light fw-bold" onclick="calcPress('1')">1</button>
+        <button class="btn btn-light fw-bold" onclick="calcPress('2')">2</button>
+        <button class="btn btn-light fw-bold" onclick="calcPress('3')">3</button>
+        <button class="btn btn-light fw-bold" onclick="calcPress('.')">.</button>
+
+        <button class="btn btn-light fw-bold" onclick="calcPress('0')">0</button>
+        <button class="btn btn-info fw-bold" onclick="calcPress('00')">00</button>
+        <button class="btn btn-info fw-bold" onclick="calcPress('000')">000</button>
+        <button class="btn btn-success fw-bold" onclick="calcPress('=')">=</button>
+      </div>
+      <button class="btn btn-outline-info btn-sm w-100 fw-bold mt-2" onclick="copyBizCalcResult()"><i class="fa-regular fa-copy me-1"></i> Copy Result</button>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
