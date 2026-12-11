@@ -5095,10 +5095,9 @@
       <button type="button" class="btn btn-info fw-bold calc-key-btn" onpointerdown="fastCalcTap(event, '000')">000</button>
       <button type="button" class="btn btn-success fw-bold calc-key-btn" onpointerdown="fastCalcTap(event, '=')">=</button>
     </div>
-    <div class="d-flex gap-1 mt-2">
-      <button type="button" class="btn btn-outline-light btn-sm flex-fill fw-bold" onpointerdown="pasteIntoBizCalc(event)"><i class="fa-solid fa-clipboard me-1"></i> Paste In</button>
-      <button type="button" class="btn btn-outline-info btn-sm flex-fill fw-bold" onpointerdown="copyBizCalcResult()"><i class="fa-regular fa-copy me-1"></i> Copy</button>
-      <button type="button" class="btn btn-warning btn-sm flex-fill fw-bold text-dark" onpointerdown="pasteBizCalcToFocusedInput()"><i class="fa-solid fa-paste me-1"></i> Paste Box</button>
+    <div class="d-flex gap-2 mt-2">
+      <button type="button" id="bizCalcCopyBtn" class="btn btn-outline-info btn-sm flex-fill fw-bold" onpointerdown="silentCopyBizCalc(event)"><i class="fa-regular fa-copy me-1"></i> Copy</button>
+      <button type="button" class="btn btn-warning btn-sm flex-fill fw-bold text-dark" onpointerdown="pasteIntoBizCalc(event)"><i class="fa-solid fa-paste me-1"></i> Paste</button>
     </div>
   </div>
 </div>
@@ -5122,6 +5121,19 @@
       b.style.padding = btnPads[bizCalcScaleLevel];
       b.style.fontSize = btnFonts[bizCalcScaleLevel];
     });
+  }
+
+  function silentCopyBizCalc(e) {
+    if (e) e.preventDefault();
+    const val = (document.getElementById("bizCalcDisplay")?.value || "0").replace(/,/g, "");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(val).catch(() => {});
+    }
+    const btn = document.getElementById("bizCalcCopyBtn");
+    if (btn) {
+      btn.innerHTML = "<i class=\"fa-solid fa-check me-1\"></i> Copied!";
+      setTimeout(() => { btn.innerHTML = "<i class=\"fa-regular fa-copy me-1\"></i> Copy"; }, 1200);
+    }
   }
 
   function fastCalcTap(e, val) {
