@@ -4741,6 +4741,7 @@
     document.getElementById("bizCalcOverlay").style.display = "flex";
   }
   function closeBizCalcModal() {
+    if (typeof closeInlineCalcPaste === "function") closeInlineCalcPaste();
     document.getElementById("bizCalcOverlay").style.display = "none";
   }
   function calcPress(val) {
@@ -5068,7 +5069,11 @@
   </div>
   <div style="padding:10px;">
     <div id="bizCalcHistory" style="font-size:11px; color:#94a3b8; min-height:22px; max-height:38px; overflow-y:auto; text-align:right; margin-bottom:4px;"></div>
-    <input type="text" id="bizCalcDisplay" inputmode="none" value="0" onpaste="handleBizCalcNativePaste(event)" style="width:100%; background:#0f172a; color:#38bdf8; border:1px solid #334155; border-radius:8px; padding:8px 10px; font-size:23px; font-weight:bold; text-align:right; margin-bottom:8px; overflow-x:auto; white-space:nowrap; -webkit-overflow-scrolling:touch;">
+    <input type="text" id="bizCalcDisplay" readonly inputmode="none" value="0" onpaste="handleBizCalcNativePaste(event)" style="width:100%; background:#0f172a; color:#38bdf8; border:1px solid #334155; border-radius:8px; padding:8px 10px; font-size:23px; font-weight:bold; text-align:right; margin-bottom:8px; overflow-x:auto; white-space:nowrap; -webkit-overflow-scrolling:touch;">
+    <div id="bizCalcInlinePasteWrap" style="display:none; margin-bottom:8px;" class="input-group input-group-sm">
+      <input type="text" id="bizCalcInlinePasteInput" class="form-control bg-dark text-white border-warning" placeholder="Yahan hold karke Paste karein..." oninput="applyInlineCalcPaste(this.value)" onpaste="setTimeout(()=>applyInlineCalcPaste(this.value), 10)">
+      <button type="button" class="btn btn-secondary fw-bold" onclick="closeInlineCalcPaste()">✕</button>
+    </div>
     <div id="bizCalcKeypad" class="d-grid gap-1" style="grid-template-columns: repeat(4, 1fr);">
       <button type="button" class="btn btn-danger fw-bold calc-key-btn" onpointerdown="fastCalcTap(event, 'C')">AC</button>
       <button type="button" class="btn btn-secondary fw-bold calc-key-btn" onpointerdown="fastCalcTap(event, 'DEL')">⌫</button>
@@ -5152,16 +5157,44 @@
     }
   }
 
+  function closeInlineCalcPaste() {
+    const wrap = document.getElementById("bizCalcInlinePasteWrap");
+    const inp = document.getElementById("bizCalcInlinePasteInput");
+    if (inp) { inp.value = ""; inp.blur(); }
+    if (wrap) wrap.style.display = "none";
+    if (document.activeElement) document.activeElement.blur();
+  }
+
+  function applyInlineCalcPaste(raw) {
+    const cleaned = String(raw || "").replace(/,/g, "").replace(/[^0-9+*/.-]/g, "");
+    if (!cleaned) return;
+    bizCalcExpr += cleaned;
+    const disp = document.getElementById("bizCalcDisplay");
+    if (disp) {
+      disp.value = bizCalcExpr;
+      disp.scrollLeft = disp.scrollWidth;
+    }
+    closeInlineCalcPaste();
+  }
+
   async function pasteIntoBizCalc(e) {
     if (e) e.preventDefault();
     try {
       if (navigator.clipboard && navigator.clipboard.readText) {
         const txt = await navigator.clipboard.readText();
-        if (txt) return injectPastedMathIntoCalc(txt);
+        if (txt && txt.trim()) {
+          injectPastedMathIntoCalc(txt);
+          return;
+        }
       }
     } catch (err) {}
-    const manual = prompt("Yahan apni copied rakam paste karein:");
-    if (manual !== null) injectPastedMathIntoCalc(manual);
+    const wrap = document.getElementById("bizCalcInlinePasteWrap");
+    const inp = document.getElementById("bizCalcInlinePasteInput");
+    if (wrap && inp) {
+      wrap.style.display = "flex";
+      inp.value = "";
+      setTimeout(() => inp.focus(), 30);
+    }
   }
 
   function handleBizCalcNativePaste(e) {
