@@ -1380,7 +1380,7 @@
         showSuperAdminApp();
       } else {
         currentUser = resData.data.profile;
-        userTransactions = resData.data.transactions || [];
+        userTransactions = (resData.data.transactions || []).map((t, i) => ({ ...t, id: t.id || ("tx_" + i + "_" + (t.date || "0")) }));
         const _rawParties = resData.data.parties || [];
         const _stampRec = _rawParties.find(p => p && p.id === '__SHOP_STAMP_CFG__');
         if (_stampRec && _stampRec.stampCfg && typeof currentUser !== 'undefined' && currentUser && currentUser.phone) {
@@ -3520,7 +3520,7 @@
       const chkMatch = noteStr.match(/Cheque\s*#\s*([^|\)]+)/i);
       const due = t.chequeDate || (dueMatch ? dueMatch[1].trim() : "") || t.date || "";
       const extractedChequeNo = t.chequeNo || (chkMatch ? "#" + chkMatch[1].trim() : "");
-      if (!t.id) t.id = "tx_" + Math.random().toString(36).slice(2, 11); if (!t.id) t.id = "tx_" + Math.random().toString(36).slice(2, 11); const status = (t.chequeStatus && t.chequeStatus !== "") ? t.chequeStatus : "PENDING";
+      const status = (t.chequeStatus && t.chequeStatus !== "") ? t.chequeStatus : "PENDING";
       return { ...t, _due: due, _status: status, _extractedChequeNo: extractedChequeNo };
     }).sort((a, b) => a._due.localeCompare(b._due));
 
@@ -3602,7 +3602,8 @@
     refreshDashboard();
     renderPartiesTables();
     searchPartyLedger();
-    await saveToServer();
+    const r = await fetch("/api/save-data", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone: currentUser.phone, transactions: userTransactions, parties: userParties }) });
+    if (!r.ok) { alert("Cheque save nahi hua! Error: " + r.status); }
   }
 
 
