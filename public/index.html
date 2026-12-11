@@ -4764,7 +4764,18 @@
         const clean = bizCalcExpr.replace(/[^0-9+\-*/.]/g, "");
         const res = Function(`"use strict"; return (${clean})`)();
         const finalRes = Number.isFinite(res) ? Math.round(res * 100) / 100 : 0;
-        hist.innerHTML = `<div>${clean} = <strong class="text-white">${finalRes.toLocaleString()}</strong></div>` + hist.innerHTML;
+        window.bizCalcGrandTotal = (window.bizCalcGrandTotal || 0) + finalRes;
+        const gtEl = document.getElementById("bizCalcGTBadge");
+        if (gtEl) gtEl.innerText = "GT: " + window.bizCalcGrandTotal.toLocaleString();
+        if (!window.bizCalcSessionCount) { hist.innerHTML = ""; }
+        window.bizCalcSessionCount = (window.bizCalcSessionCount || 0) + 1;
+        const hBtn = document.getElementById("bizCalcHistToggleBtn");
+        if (hBtn) hBtn.innerHTML = `<i class="fa-solid fa-clock-rotate-left me-1"></i>History (${window.bizCalcSessionCount})`;
+        const itemHtml = `<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding:2px 0; gap:6px;">
+          <span onpointerdown="insertPrevCalcVal(event, ${finalRes})" style="cursor:pointer; color:#e2e8f0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="Tap karke current hisab mein daalein">${clean} = <strong style="color:#38bdf8;">${finalRes.toLocaleString()}</strong></span>
+          <button type="button" onpointerdown="copyPrevCalcVal(event, ${finalRes}, this)" style="background:#1e293b; border:1px solid #475569; color:#38bdf8; border-radius:4px; font-size:10px; padding:0 5px; flex-shrink:0;">Copy</button>
+        </div>`;
+        hist.innerHTML = itemHtml + hist.innerHTML;
         bizCalcExpr = String(finalRes);
         disp.value = finalRes.toLocaleString();
       } catch (e) {
@@ -5068,7 +5079,19 @@
     </div>
   </div>
   <div style="padding:10px;">
-    <div id="bizCalcHistory" style="font-size:11px; color:#94a3b8; min-height:22px; max-height:38px; overflow-y:auto; text-align:right; margin-bottom:4px;"></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; font-size:11px;">
+      <span id="bizCalcGTBadge" onpointerdown="useBizCalcGT(event)" style="background:#0f172a; border:1px solid #38bdf8; color:#38bdf8; padding:2px 7px; border-radius:6px; cursor:pointer; font-weight:bold;" title="Tap karke sab ka Grand Total laayein">GT: 0</span>
+      <button type="button" id="bizCalcHistToggleBtn" onpointerdown="toggleBizCalcHistory(event)" class="btn btn-sm btn-outline-warning py-0 px-2 fw-bold" style="font-size:11px;"><i class="fa-solid fa-clock-rotate-left me-1"></i>History (0)</button>
+    </div>
+    <div id="bizCalcHistoryDrawer" style="display:none; background:#0f172a; border:1px solid #334155; border-radius:8px; padding:5px 7px; margin-bottom:6px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:3px; margin-bottom:3px; font-size:10.5px; color:#94a3b8;">
+        <span>Current Session History</span>
+        <span onpointerdown="clearBizCalcHistory(event)" style="color:#f87171; cursor:pointer; font-weight:bold;">Clear</span>
+      </div>
+      <div id="bizCalcHistory" style="font-size:11.5px; color:#cbd5e1; max-height:95px; overflow-y:auto; text-align:right;">
+        <div class="text-muted text-center py-1" style="font-size:11px;">Abhi koi calculation nahi hui</div>
+      </div>
+    </div>
     <input type="text" id="bizCalcDisplay" readonly inputmode="none" value="0" onpaste="handleBizCalcNativePaste(event)" style="width:100%; background:#0f172a; color:#38bdf8; border:1px solid #334155; border-radius:8px; padding:8px 10px; font-size:23px; font-weight:bold; text-align:right; margin-bottom:8px; overflow-x:auto; white-space:nowrap; -webkit-overflow-scrolling:touch;">
     <div id="bizCalcInlinePasteWrap" style="display:none; margin-bottom:8px;" class="input-group input-group-sm">
       <input type="text" id="bizCalcInlinePasteInput" class="form-control bg-dark text-white border-warning" placeholder="Yahan hold karke Paste karein..." oninput="applyInlineCalcPaste(this.value)" onpaste="setTimeout(()=>applyInlineCalcPaste(this.value), 10)">
@@ -5139,6 +5162,64 @@
       btn.innerHTML = "<i class=\"fa-solid fa-check me-1\"></i> Copied!";
       setTimeout(() => { btn.innerHTML = "<i class=\"fa-regular fa-copy me-1\"></i> Copy"; }, 1200);
     }
+  }
+
+  window.bizCalcGrandTotal = 0;
+  window.bizCalcSessionCount = 0;
+  function toggleBizCalcHistory(e) {
+    if (e) e.preventDefault();
+    const drawer = document.getElementById("bizCalcHistoryDrawer");
+    if (drawer) {
+      drawer.style.display = (drawer.style.display === "none" || !drawer.style.display) ? "block" : "none";
+    }
+  }
+
+  function insertPrevCalcVal(e, val) {
+    if (e) e.preventDefault();
+    const disp = document.getElementById("bizCalcDisplay");
+    if (bizCalcExpr && !/[+*/-]$/.test(bizCalcExpr)) {
+      bizCalcExpr += "+" + val;
+    } else {
+      bizCalcExpr += String(val);
+    }
+    if (disp) {
+      disp.value = bizCalcExpr;
+      disp.scrollLeft = disp.scrollWidth;
+    }
+  }
+
+  function copyPrevCalcVal(e, val, btn) {
+    if (e) e.preventDefault();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(String(val)).catch(() => {});
+    }
+    if (btn) {
+      btn.innerText = "✓";
+      setTimeout(() => { btn.innerText = "Copy"; }, 900);
+    }
+  }
+
+  function useBizCalcGT(e) {
+    if (e) e.preventDefault();
+    const gt = Math.round((window.bizCalcGrandTotal || 0) * 100) / 100;
+    bizCalcExpr = String(gt);
+    const disp = document.getElementById("bizCalcDisplay");
+    if (disp) {
+      disp.value = gt.toLocaleString();
+      disp.scrollLeft = disp.scrollWidth;
+    }
+  }
+
+  function clearBizCalcHistory(e) {
+    if (e) e.preventDefault();
+    window.bizCalcGrandTotal = 0;
+    window.bizCalcSessionCount = 0;
+    const hist = document.getElementById("bizCalcHistory");
+    const gtEl = document.getElementById("bizCalcGTBadge");
+    const hBtn = document.getElementById("bizCalcHistToggleBtn");
+    if (hist) hist.innerHTML = "<div class=\"text-muted text-center py-1\" style=\"font-size:11px;\">Abhi koi calculation nahi hui</div>";
+    if (gtEl) gtEl.innerText = "GT: 0";
+    if (hBtn) hBtn.innerHTML = "<i class=\"fa-solid fa-clock-rotate-left me-1\"></i>History (0)";
   }
 
   function fastCalcTap(e, val) {
