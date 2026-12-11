@@ -4754,6 +4754,7 @@
     if (val === "DEL") {
       bizCalcExpr = bizCalcExpr.slice(0, -1);
       disp.value = bizCalcExpr || "0";
+      disp.scrollLeft = disp.scrollWidth;
       return;
     }
     if (val === "=") {
@@ -4773,6 +4774,7 @@
     }
     bizCalcExpr += val;
     disp.value = bizCalcExpr;
+    disp.scrollLeft = disp.scrollWidth;
   }
   function copyBizCalcResult() {
     const val = (document.getElementById("bizCalcDisplay")?.value || "0").replace(/,/g, "");
@@ -4873,30 +4875,45 @@
         else entryModalHeader.appendChild(btn);
       }
 
-      // 2. Make Floating Calculator Draggable on PC
+      // 2. Make Floating Calculator Draggable on BOTH PC & Mobile Touch
       const box = document.getElementById("bizCalcOverlay");
       const header = document.getElementById("bizCalcDragHeader");
       if (box && header) {
+        header.style.touchAction = "none";
         let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
-        header.addEventListener("mousedown", (e) => {
-          if (e.target.tagName === "BUTTON") return;
+        const startDrag = (cx, cy) => {
           dragging = true;
           const rect = box.getBoundingClientRect();
           box.style.left = rect.left + "px";
           box.style.top = rect.top + "px";
           box.style.right = "auto";
           box.style.bottom = "auto";
-          startX = e.clientX;
-          startY = e.clientY;
+          startX = cx;
+          startY = cy;
           origLeft = rect.left;
           origTop = rect.top;
-        });
-        document.addEventListener("mousemove", (e) => {
+        };
+        const moveDrag = (cx, cy) => {
           if (!dragging) return;
-          box.style.left = Math.max(0, origLeft + (e.clientX - startX)) + "px";
-          box.style.top = Math.max(0, origTop + (e.clientY - startY)) + "px";
-        });
+          const maxL = Math.max(0, window.innerWidth - box.offsetWidth);
+          const maxT = Math.max(0, window.innerHeight - box.offsetHeight);
+          box.style.left = Math.min(maxL, Math.max(0, origLeft + (cx - startX))) + "px";
+          box.style.top = Math.min(maxT, Math.max(0, origTop + (cy - startY))) + "px";
+        };
+        header.addEventListener("mousedown", (e) => { if (e.target.tagName !== "BUTTON") startDrag(e.clientX, e.clientY); });
+        document.addEventListener("mousemove", (e) => moveDrag(e.clientX, e.clientY));
         document.addEventListener("mouseup", () => { dragging = false; });
+
+        header.addEventListener("touchstart", (e) => {
+          if (e.target.tagName === "BUTTON" || !e.touches[0]) return;
+          startDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        document.addEventListener("touchmove", (e) => {
+          if (!dragging || !e.touches[0]) return;
+          e.preventDefault();
+          moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: false });
+        document.addEventListener("touchend", () => { dragging = false; });
       }
 
       // 3. Watch for login completion and switch to ?tab=... automatically
@@ -5040,46 +5057,106 @@
 </script>
 
 <!-- FLOATING NON-BLOCKING BUSINESS CALCULATOR -->
-<div id="bizCalcOverlay" style="display:none; position:fixed; bottom:18px; right:18px; width:310px; max-width:92vw; background:#1e293b; color:#fff; border-radius:14px; overflow:hidden; box-shadow:0 14px 35px rgba(0,0,0,0.45); border:1px solid #475569; z-index:10650;">
-  <div id="bizCalcDragHeader" style="padding:9px 12px; background:#0f172a; display:flex; justify-content:space-between; align-items:center; cursor:move; user-select:none;">
-    <strong style="font-size:13px;"><i class="fa-solid fa-calculator text-warning me-1"></i> Smart Shop POS Calculator</strong>
-    <button type="button" onclick="closeBizCalcModal()" style="background:none; border:none; color:#fff; font-size:20px; line-height:1;">&times;</button>
+<div id="bizCalcOverlay" style="display:none; position:fixed; bottom:16px; right:16px; width:330px; max-width:95vw; background:#1e293b; color:#fff; border-radius:14px; overflow:hidden; box-shadow:0 14px 35px rgba(0,0,0,0.5); border:1px solid #475569; z-index:10650;">
+  <div id="bizCalcDragHeader" style="padding:8px 10px; background:#0f172a; display:flex; justify-content:space-between; align-items:center; cursor:move; user-select:none; touch-action:none;">
+    <strong style="font-size:13px;"><i class="fa-solid fa-calculator text-warning me-1"></i> POS Calculator</strong>
+    <div class="d-flex align-items-center gap-1">
+      <button type="button" onpointerdown="event.stopPropagation(); changeBizCalcSize(-1)" class="btn btn-sm btn-outline-light py-0 px-2 fw-bold" title="Chhota Size" style="font-size:12px;">A-</button>
+      <button type="button" onpointerdown="event.stopPropagation(); changeBizCalcSize(1)" class="btn btn-sm btn-outline-light py-0 px-2 fw-bold" title="Bada Size" style="font-size:12px;">A+</button>
+      <button type="button" onpointerdown="event.stopPropagation(); closeBizCalcModal()" style="background:none; border:none; color:#fff; font-size:22px; line-height:1; padding:0 4px;">&times;</button>
+    </div>
   </div>
   <div style="padding:10px;">
-    <div id="bizCalcHistory" style="font-size:11px; color:#94a3b8; min-height:28px; max-height:42px; overflow-y:auto; text-align:right; margin-bottom:4px;"></div>
-    <input type="text" id="bizCalcDisplay" readonly value="0" style="width:100%; background:#0f172a; color:#38bdf8; border:1px solid #334155; border-radius:8px; padding:8px 10px; font-size:22px; font-weight:bold; text-align:right; margin-bottom:8px;">
-    <div class="d-grid gap-1" style="grid-template-columns: repeat(4, 1fr);">
-      <button type="button" class="btn btn-sm btn-danger fw-bold" onclick="calcPress('C')">AC</button>
-      <button type="button" class="btn btn-sm btn-secondary fw-bold" onclick="calcPress('DEL')">⌫</button>
-      <button type="button" class="btn btn-sm btn-warning fw-bold" onclick="calcPress('/')">÷</button>
-      <button type="button" class="btn btn-sm btn-warning fw-bold" onclick="calcPress('*')">×</button>
+    <div id="bizCalcHistory" style="font-size:11px; color:#94a3b8; min-height:22px; max-height:38px; overflow-y:auto; text-align:right; margin-bottom:4px;"></div>
+    <input type="text" id="bizCalcDisplay" inputmode="none" value="0" onpaste="handleBizCalcNativePaste(event)" style="width:100%; background:#0f172a; color:#38bdf8; border:1px solid #334155; border-radius:8px; padding:8px 10px; font-size:23px; font-weight:bold; text-align:right; margin-bottom:8px; overflow-x:auto; white-space:nowrap; -webkit-overflow-scrolling:touch;">
+    <div id="bizCalcKeypad" class="d-grid gap-1" style="grid-template-columns: repeat(4, 1fr);">
+      <button type="button" class="btn btn-danger fw-bold calc-key-btn" onpointerdown="fastCalcTap(event, 'C')">AC</button>
+      <button type="button" class="btn btn-secondary fw-bold calc-key-btn" onpointerdown="fastCalcTap(event, 'DEL')">⌫</button>
+      <button type="button" class="btn btn-warning fw-bold calc-key-btn" onpointerdown="fastCalcTap(event, '/')">÷</button>
+      <button type="button" class="btn btn-warning fw-bold calc-key-btn" onpointerdown="fastCalcTap(event, '*')">×</button>
 
-      <button type="button" class="btn btn-sm btn-light fw-bold" onclick="calcPress('7')">7</button>
-      <button type="button" class="btn btn-sm btn-light fw-bold" onclick="calcPress('8')">8</button>
-      <button type="button" class="btn btn-sm btn-light fw-bold" onclick="calcPress('9')">9</button>
-      <button type="button" class="btn btn-sm btn-warning fw-bold" onclick="calcPress('-')">−</button>
+      <button type="button" class="btn btn-light fw-bold calc-key-btn" onpointerdown="fastCalcTap(event, '7')">7</button>
+      <button type="button" class="btn btn-light fw-bold calc-key-btn" onpointerdown="fastCalcTap(event, '8')">8</button>
+      <button type="button" class="btn btn-light fw-bold calc-key-btn" onpointerdown="fastCalcTap(event, '9')">9</button>
+      <button type="button" class="btn btn-warning fw-bold calc-key-btn" onpointerdown="fastCalcTap(event, '-')">−</button>
 
-      <button type="button" class="btn btn-sm btn-light fw-bold" onclick="calcPress('4')">4</button>
-      <button type="button" class="btn btn-sm btn-light fw-bold" onclick="calcPress('5')">5</button>
-      <button type="button" class="btn btn-sm btn-light fw-bold" onclick="calcPress('6')">6</button>
-      <button type="button" class="btn btn-sm btn-warning fw-bold" onclick="calcPress('+')">+</button>
+      <button type="button" class="btn btn-light fw-bold calc-key-btn" onpointerdown="fastCalcTap(event, '4')">4</button>
+      <button type="button" class="btn btn-light fw-bold calc-key-btn" onpointerdown="fastCalcTap(event, '5')">5</button>
+      <button type="button" class="btn btn-light fw-bold calc-key-btn" onpointerdown="fastCalcTap(event, '6')">6</button>
+      <button type="button" class="btn btn-warning fw-bold calc-key-btn" onpointerdown="fastCalcTap(event, '+')">+</button>
 
-      <button type="button" class="btn btn-sm btn-light fw-bold" onclick="calcPress('1')">1</button>
-      <button type="button" class="btn btn-sm btn-light fw-bold" onclick="calcPress('2')">2</button>
-      <button type="button" class="btn btn-sm btn-light fw-bold" onclick="calcPress('3')">3</button>
-      <button type="button" class="btn btn-sm btn-light fw-bold" onclick="calcPress('.')">.</button>
+      <button type="button" class="btn btn-light fw-bold calc-key-btn" onpointerdown="fastCalcTap(event, '1')">1</button>
+      <button type="button" class="btn btn-light fw-bold calc-key-btn" onpointerdown="fastCalcTap(event, '2')">2</button>
+      <button type="button" class="btn btn-light fw-bold calc-key-btn" onpointerdown="fastCalcTap(event, '3')">3</button>
+      <button type="button" class="btn btn-light fw-bold calc-key-btn" onpointerdown="fastCalcTap(event, '.')">.</button>
 
-      <button type="button" class="btn btn-sm btn-light fw-bold" onclick="calcPress('0')">0</button>
-      <button type="button" class="btn btn-sm btn-info fw-bold" onclick="calcPress('00')">00</button>
-      <button type="button" class="btn btn-sm btn-info fw-bold" onclick="calcPress('000')">000</button>
-      <button type="button" class="btn btn-sm btn-success fw-bold" onclick="calcPress('=')">=</button>
+      <button type="button" class="btn btn-light fw-bold calc-key-btn" onpointerdown="fastCalcTap(event, '0')">0</button>
+      <button type="button" class="btn btn-info fw-bold calc-key-btn" onpointerdown="fastCalcTap(event, '00')">00</button>
+      <button type="button" class="btn btn-info fw-bold calc-key-btn" onpointerdown="fastCalcTap(event, '000')">000</button>
+      <button type="button" class="btn btn-success fw-bold calc-key-btn" onpointerdown="fastCalcTap(event, '=')">=</button>
     </div>
     <div class="d-flex gap-1 mt-2">
-      <button type="button" class="btn btn-outline-info btn-sm flex-fill fw-bold" onclick="copyBizCalcResult()"><i class="fa-regular fa-copy me-1"></i> Copy</button>
-      <button type="button" class="btn btn-warning btn-sm flex-fill fw-bold text-dark" onclick="pasteBizCalcToFocusedInput()"><i class="fa-solid fa-paste me-1"></i> Paste in Box</button>
+      <button type="button" class="btn btn-outline-light btn-sm flex-fill fw-bold" onpointerdown="pasteIntoBizCalc(event)"><i class="fa-solid fa-clipboard me-1"></i> Paste In</button>
+      <button type="button" class="btn btn-outline-info btn-sm flex-fill fw-bold" onpointerdown="copyBizCalcResult()"><i class="fa-regular fa-copy me-1"></i> Copy</button>
+      <button type="button" class="btn btn-warning btn-sm flex-fill fw-bold text-dark" onpointerdown="pasteBizCalcToFocusedInput()"><i class="fa-solid fa-paste me-1"></i> Paste Box</button>
     </div>
   </div>
 </div>
+<style>
+  .calc-key-btn { padding: 10px 4px; font-size: 17px; touch-action: manipulation; user-select: none; }
+</style>
+<script>
+  let bizCalcScaleLevel = 1;
+  function changeBizCalcSize(dir) {
+    bizCalcScaleLevel = Math.min(3, Math.max(0, bizCalcScaleLevel + dir));
+    const widths = ["285px", "330px", "375px", "420px"];
+    const btnPads = ["7px 2px", "10px 4px", "13px 6px", "16px 8px"];
+    const btnFonts = ["15px", "17px", "20px", "22px"];
+    const dispFonts = ["20px", "23px", "27px", "31px"];
 
+    const box = document.getElementById("bizCalcOverlay");
+    const disp = document.getElementById("bizCalcDisplay");
+    if (box) box.style.width = widths[bizCalcScaleLevel];
+    if (disp) disp.style.fontSize = dispFonts[bizCalcScaleLevel];
+    document.querySelectorAll(".calc-key-btn").forEach(b => {
+      b.style.padding = btnPads[bizCalcScaleLevel];
+      b.style.fontSize = btnFonts[bizCalcScaleLevel];
+    });
+  }
+
+  function fastCalcTap(e, val) {
+    if (e) e.preventDefault();
+    calcPress(val);
+  }
+
+  function injectPastedMathIntoCalc(raw) {
+    const cleaned = String(raw || "").replace(/,/g, "").replace(/[^0-9+*/.-]/g, "");
+    if (!cleaned) return alert("Clipboard mein koi number nahi mila!");
+    bizCalcExpr += cleaned;
+    const disp = document.getElementById("bizCalcDisplay");
+    if (disp) {
+      disp.value = bizCalcExpr;
+      disp.scrollLeft = disp.scrollWidth;
+    }
+  }
+
+  async function pasteIntoBizCalc(e) {
+    if (e) e.preventDefault();
+    try {
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        const txt = await navigator.clipboard.readText();
+        if (txt) return injectPastedMathIntoCalc(txt);
+      }
+    } catch (err) {}
+    const manual = prompt("Yahan apni copied rakam paste karein:");
+    if (manual !== null) injectPastedMathIntoCalc(manual);
+  }
+
+  function handleBizCalcNativePaste(e) {
+    e.preventDefault();
+    const txt = (e.clipboardData || window.clipboardData).getData("text");
+    injectPastedMathIntoCalc(txt);
+  }
+</script>
 </body>
 </html>
