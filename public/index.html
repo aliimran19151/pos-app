@@ -3602,8 +3602,14 @@
     refreshDashboard();
     renderPartiesTables();
     searchPartyLedger();
-    const r = await fetch("/api/save-data", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone: currentUser.phone, transactions: userTransactions, parties: userParties }) });
-    if (!r.ok) { alert("Cheque save nahi hua! Error: " + r.status); }
+    let bounceTx = (newStatus === "BOUNCED") ? userTransactions[userTransactions.length - 1] : null;
+    const r = await fetch("/api/update-cheque", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone: currentUser.phone, txId: tx.id, chequeNo: tx.chequeNo || "", amount: tx.amount, date: tx.date || "", newStatus, bounceTx })
+    });
+    const rData = await r.json().catch(() => ({}));
+    if (!r.ok || !rData.success) { alert("DB Save Failed: " + (rData.error || r.status)); }
   }
 
 

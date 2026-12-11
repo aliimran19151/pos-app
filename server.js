@@ -343,6 +343,32 @@ app.post('/api/admin/update-password', async (req, res) => {
     }
 });
 
+app.post('/api/update-cheque', async (req, res) => {
+    try {
+        const { phone, txId, chequeNo, amount, date, newStatus, bounceTx } = req.body;
+        if (!phone) return res.status(400).json({ error: "Phone missing" });
+        const cleanPhone = phone.trim().replace(/[^0-9]/g, '');
+        let userData = await fetchFirebase(`users/${cleanPhone}`);
+        if (!userData) return res.status(404).json({ error: "User not found" });
+        let txs = Array.isArray(userData.transactions) ? userData.transactions : Object.values(userData.transactions || {});
+        let idx = txs.findIndex(t => t && String(t.id) === String(txId));
+        if (idx === -1) {
+            idx = txs.findIndex(t => t && t.method === "Cheque" && Number(t.amount) === Number(amount) && String(t.date || "") === String(date || ""));
+        }
+        if (idx === -1) return res.status(404).json({ error: "Cheque not found in DB" });
+        txs[idx].chequeStatus = newStatus;
+        if (txId) txs[idx].id = txId;
+        if (bounceTx) txs.push(bounceTx);
+        userData.transactions = txs;
+        await saveFirebase(`users/${cleanPhone}`, userData);
+        userData = null;
+        if (global.gc) global.gc();
+        res.json({ success: true, updatedIdx: idx });
+    } catch (e) {
+        res.status(500).json({ error: e.message });
+    }
+});
+
 app.post('/api/save-data', async (req, res) => {
     try {
         const { phone, transactions, parties } = req.body;
