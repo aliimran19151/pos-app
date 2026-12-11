@@ -1631,7 +1631,8 @@
           })()
         })
       });
-    } catch(e) {}
+      return true;
+    } catch(e) { return false; }
   }
 
   async function shrinkOldHeavyImages() {
@@ -2621,7 +2622,8 @@
     refreshDashboard();
     renderPartiesTables();
     searchPartyLedger();
-    await saveToServer();
+    const ok = await saveToServer();
+    if (!ok) alert("Server save fail hua! Internet ya size check karein.");
   }
 
   function renderCharts(sales, custDue, suppDue, methodShare) {
@@ -3518,7 +3520,7 @@
       const chkMatch = noteStr.match(/Cheque\s*#\s*([^|\)]+)/i);
       const due = t.chequeDate || (dueMatch ? dueMatch[1].trim() : "") || t.date || "";
       const extractedChequeNo = t.chequeNo || (chkMatch ? "#" + chkMatch[1].trim() : "");
-      if (!t.id) t.id = "tx_" + Math.random().toString(36).slice(2, 11); const status = (t.chequeStatus && t.chequeStatus !== "") ? t.chequeStatus : "PENDING";
+      if (!t.id) t.id = "tx_" + Math.random().toString(36).slice(2, 11); if (!t.id) t.id = "tx_" + Math.random().toString(36).slice(2, 11); const status = (t.chequeStatus && t.chequeStatus !== "") ? t.chequeStatus : "PENDING";
       return { ...t, _due: due, _status: status, _extractedChequeNo: extractedChequeNo };
     }).sort((a, b) => a._due.localeCompare(b._due));
 

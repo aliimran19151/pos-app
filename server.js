@@ -180,6 +180,8 @@ app.post('/api/forgot-password-request', async (req, res) => {
 
         userData.profile.forgotRequested = true;
         await saveFirebase(`users/${cleanPhone}`, userData);
+        userData = null;
+        if (global.gc) global.gc();
         res.json({ success: true });
     } catch(err) {
         res.status(500).json({ error: "Request failed" });
@@ -357,6 +359,8 @@ app.post('/api/save-data', async (req, res) => {
         userData.parties = parties || [];
 
         await saveFirebase(`users/${cleanPhone}`, userData);
+        userData = null;
+        if (global.gc) global.gc();
         res.json({ success: true });
     } catch(err) {
         res.status(500).json({ error: "Server Save Error" });
