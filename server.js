@@ -115,6 +115,9 @@ function sanitizeUserData(userData) {
         amount: Number(t.amount) || 0,
         method: t.method || 'Cash',
         date: t.date || new Date().toISOString().split('T')[0],
+        chequeDate: t.chequeDate || '',
+        chequeNo: t.chequeNo || '',
+        chequeStatus: t.chequeStatus || '',
         notes: t.notes || '',
         img: t.img || ''
     }));
