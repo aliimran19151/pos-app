@@ -1660,7 +1660,7 @@
         });
       }
     }
-    if (changed) const res = await fetch("/api/save-data", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone: currentUser.phone, transactions: userTransactions, parties: userParties }) }); if (!res.ok) alert("Save failed: " + res.status);
+    if (changed) await saveToServer();
   }
 
   function handleLogout() {
