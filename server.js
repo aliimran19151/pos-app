@@ -403,6 +403,9 @@ app.get('/ping', (req, res) => {
 
 const RENDER_URL = 'https://pos-app-ypoc.onrender.com/ping';
 setInterval(() => {
+    const nowPKT = new Date(Date.now() + 5 * 60 * 60 * 1000);
+    const hourPKT = nowPKT.getUTCHours();
+    if (hourPKT >= 2 && hourPKT < 9) return;
     https.get(RENDER_URL, (res) => {
         res.resume();
     }).on('error', () => {});
