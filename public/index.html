@@ -921,7 +921,36 @@
               </div>
             </div>
             
-            <div class="col-12 col-md-6">
+            
+            <!-- OPTION 2: MANUAL ARCHIVE OLD DATA -->
+            <div class="col-12" id="archiveOldDataCard">
+              <div class="card card-stat p-3 bg-white border border-secondary">
+                <h6 class="fw-bold text-dark mb-1">
+                  <i class="fa-solid fa-box-archive text-primary me-2"></i>Archive Old Transactions (Render Load Kam Karein)
+                </h6>
+                <small class="text-muted d-block mb-2">
+                  Chuni hui date se pehle ki purani entries alag Archive folder mein shift karein (kuch delete nahi hoga). Login fast ho jayega.
+                </small>
+                <div class="row g-2 align-items-end">
+                  <div class="col-12 col-md-4">
+                    <label class="form-label small fw-bold mb-1">Cutoff Date</label>
+                    <input type="date" id="archiveCutoffDate" class="form-control form-control-sm">
+                  </div>
+                  <div class="col-6 col-md-4">
+                    <button type="button" id="btnRunArchive" onclick="runManualArchive()" class="btn btn-sm btn-primary fw-bold w-100">
+                      <i class="fa-solid fa-box-archive me-1"></i> Archive Old Data
+                    </button>
+                  </div>
+                  <div class="col-6 col-md-4">
+                    <button type="button" id="btnLoadArchive" onclick="loadArchivedTransactionsIntoUI()" class="btn btn-sm btn-outline-dark fw-bold w-100">
+                      <i class="fa-solid fa-cloud-arrow-down me-1"></i> Load Archived Data
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+<div class="col-12 col-md-6">
               <div class="card card-stat p-3 bg-white text-center border border-primary">
                 <i class="fa-solid fa-cloud-arrow-down text-primary fa-2x mb-2"></i>
                 <h6 class="fw-bold">Download Complete Backup</h6>
@@ -5282,6 +5311,74 @@
     e.preventDefault();
     const txt = (e.clipboardData || window.clipboardData).getData("text");
     injectPastedMathIntoCalc(txt);
+  }
+</script>
+
+<script>
+  async function runManualArchive() {
+    const cutoff = document.getElementById("archiveCutoffDate")?.value;
+    if (!cutoff) return alert("Pehle Cutoff Date select karein!");
+    if (!confirm("Kya aap " + cutoff + " se pehle ki saari entries Archive karna chahte hain?")) return;
+
+    const btn = document.getElementById("btnRunArchive");
+    if (btn) { btn.disabled = true; btn.innerText = "Archiving..."; }
+
+    try {
+      const r = await fetch("/api/archive-transactions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: currentUser.phone, cutoffDate: cutoff })
+      });
+      const data = await r.json();
+      if (!r.ok || !data.success) {
+        alert("Archive Error: " + (data.error || r.status));
+      } else {
+        userTransactions = (userTransactions || []).filter(t => !t || !t.date || t.date >= cutoff);
+        refreshDashboard();
+        renderPartiesTables();
+        searchPartyLedger();
+        alert("✅ Done! " + data.archivedCount + " entries Archive ho gayi. Active: " + data.remainingCount);
+      }
+    } catch (e) {
+      alert("Server connection error!");
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-box-archive me-1"></i> Archive Old Data'; }
+    }
+  }
+
+  async function loadArchivedTransactionsIntoUI() {
+    const btn = document.getElementById("btnLoadArchive");
+    if (btn) { btn.disabled = true; btn.innerText = "Loading..."; }
+
+    try {
+      const r = await fetch("/api/get-archived/" + encodeURIComponent(currentUser.phone));
+      const data = await r.json();
+      if (!r.ok || !data.success) {
+        alert("Archive load error: " + (data.error || r.status));
+      } else {
+        const arch = data.transactions || [];
+        if (!arch.length) {
+          alert("Koi archived entries maujood nahi hain.");
+        } else {
+          const existingIds = new Set((userTransactions || []).map(t => String(t.id)));
+          let added = 0;
+          arch.forEach(t => {
+            if (t && !existingIds.has(String(t.id))) {
+              userTransactions.push(t);
+              added++;
+            }
+          });
+          refreshDashboard();
+          renderPartiesTables();
+          searchPartyLedger();
+          alert("✅ " + added + " archived entries load ho gayi hain!");
+        }
+      }
+    } catch (e) {
+      alert("Server connection error!");
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-down me-1"></i> Load Archived Data'; }
+    }
   }
 </script>
 </body>
